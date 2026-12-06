@@ -1391,9 +1391,9 @@
         </div>
         <div class="filters">
           <div class="seg" id="gv" role="group" aria-label="Status filter">
-            <button type="button" data-v="all" class="on">All</button>
-            <button type="button" data-v="open">Open</button>
+            <button type="button" data-v="open" class="on">Open</button>
             <button type="button" data-v="done">Done</button>
+            <button type="button" data-v="all">All</button>
           </div>
           <div class="seg" id="gs" role="group" aria-label="Sender filter">
             <button type="button" data-s="all" class="on">Everyone</button>
@@ -1428,9 +1428,9 @@
         </div>
         <div class="filters">
           <div class="seg" id="xgv" role="group" aria-label="Status filter">
-            <button type="button" data-v="all" class="on">All</button>
-            <button type="button" data-v="open">Open</button>
+            <button type="button" data-v="open" class="on">Open</button>
             <button type="button" data-v="done">Done</button>
+            <button type="button" data-v="all">All</button>
           </div>
           <div class="seg" id="xgo" role="group" aria-label="Sort order">
             <button type="button" data-o="new" class="on">Newest</button>
@@ -1607,7 +1607,7 @@
 
       /* ================= INSTAGRAM ================= */
       const G = $("g");
-      let fv = "all", fs = "all", fo = "new", fq = "";
+      let fv = "open", fs = "all", fo = "new", fq = "";
 
       function igSkeletons() {
         G.innerHTML = Array(8).fill(
@@ -1665,7 +1665,7 @@
         updateHeaderProgress();
         const visible = igOrder(igItems.filter(igMatch));
         if (!visible.length) {
-          const filtered = fv !== "all" || fs !== "all" || fq !== "";
+          const filtered = fs !== "all" || fq !== "" || fv === "done";
           G.innerHTML = `<div class="empty-state">
             <div class="empty-icon">${filtered ? ICONS.inbox : ICONS.checkCircle}</div>
             <p class="empty-title">${filtered ? "No matching items" : "All caught up"}</p>
@@ -1680,10 +1680,10 @@
       }
 
       function resetIGFilters() {
-        fv = "all"; fs = "all"; fq = "";
+        fv = "open"; fs = "all"; fq = "";
         $("ig-q").value = "";
         $("ig-q-clr").classList.remove("show");
-        $("gv").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === "all"));
+        $("gv").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === "open"));
         $("gs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.s === "all"));
         renderIG();
       }
@@ -1805,7 +1805,7 @@
 
       /* ================= X BOOKMARKS ================= */
       const X = $("gx");
-      let xv = "all", xo = "new", xq = "";
+      let xv = "open", xo = "new", xq = "";
 
       /* Lazy X media, avatar & full preview hydration via fxtwitter (cached in localStorage) */
       const X_CACHE_KEY = "x-thumb-cache-v2";
@@ -2080,12 +2080,12 @@
         updateHeaderProgress();
         const visible = xOrder(xItems.filter(xMatch));
         if (!visible.length) {
-          const filtered = xv !== "all" || xq !== "";
+          const filtered = xq !== "" || xv === "done";
           X.classList.add("is-empty");
           X.innerHTML = `<div class="empty-state">
             <div class="empty-icon">${filtered ? ICONS.inbox : ICONS.checkCircle}</div>
             <p class="empty-title">${filtered ? "No matching bookmarks" : "All caught up"}</p>
-            <p class="empty-desc">${filtered ? "Try clearing your search or switching filters to see more posts." : "Every X bookmark in this view is checked off."}</p>
+            <p class="empty-desc">${filtered ? "Try clearing your search or switching filters to see more posts." : "Every X bookmark is checked off."}</p>
             ${filtered ? '<button type="button" class="btn" id="x-reset">Reset filters</button>' : ""}
           </div>`;
           const rb = $("x-reset");
@@ -2102,10 +2102,10 @@
       }
 
       function resetXFilters() {
-        xv = "all"; xq = "";
+        xv = "open"; xq = "";
         $("x-q").value = "";
         $("x-q-clr").classList.remove("show");
-        $("xgv").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === "all"));
+        $("xgv").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === "open"));
         renderX();
       }
 

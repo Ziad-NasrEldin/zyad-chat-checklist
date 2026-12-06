@@ -44,6 +44,7 @@
       --radius-md: 12px;
       --radius-lg: 14px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
     }
 
@@ -136,6 +137,129 @@
     }
 
     button, input, a { font-family: inherit; }
+
+    /* Tactile press & motion keyframes */
+    .nav-tab:active,
+    .seg button:active,
+    .btn:active,
+    .icon-btn:active,
+    .mnav-btn:active,
+    .mdone:active,
+    .deck-card:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes itemIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes bannerIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes modalSlide {
+      from { opacity: 0; transform: translateX(var(--msx, 18px)); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes boxPop {
+      0% { transform: scale(0.86); }
+      55% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes imgIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes iconSpinPop {
+      from { opacity: 0.4; transform: rotate(-35deg) scale(0.82); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* Native View Transitions for silky page & content swaps */
+    .topbar {
+      view-transition-name: topbar;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 240ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    ::view-transition-old(topbar),
+    ::view-transition-new(topbar) {
+      animation: none;
+    }
+
+    :root[data-vt="forward"]::view-transition-old(root) {
+      animation: vtOutLeft 220ms var(--ease) both;
+    }
+
+    :root[data-vt="forward"]::view-transition-new(root) {
+      animation: vtInRight 260ms var(--ease) both;
+    }
+
+    :root[data-vt="back"]::view-transition-old(root) {
+      animation: vtOutRight 220ms var(--ease) both;
+    }
+
+    :root[data-vt="back"]::view-transition-new(root) {
+      animation: vtInLeft 260ms var(--ease) both;
+    }
+
+    @keyframes vtOutLeft {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(-14px); }
+    }
+
+    @keyframes vtInRight {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes vtOutRight {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(14px); }
+    }
+
+    @keyframes vtInLeft {
+      from { opacity: 0; transform: translateX(-14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .view-anim {
+      animation: viewIn 240ms var(--ease) both;
+    }
+
+    .item-anim {
+      animation: itemIn 260ms var(--ease) both;
+      animation-delay: calc(var(--st, 0) * 18ms);
+    }
+
+    .leaving {
+      opacity: 0 !important;
+      transform: scale(0.96) translateY(-4px) !important;
+      pointer-events: none;
+      transition: opacity 240ms var(--ease), transform 240ms var(--ease) !important;
+    }
+
+    .mbody.sliding {
+      animation: modalSlide 200ms var(--ease) both;
+    }
+
+    .icon-pop {
+      animation: iconSpinPop 240ms var(--spring) both;
+    }
 
     /* Top Navigation Bar */
     .topbar {
@@ -292,10 +416,15 @@
       transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
     }
 
-    .icon-btn:hover {
+    .icon-btn:hover:not(:disabled) {
       background: var(--surface-subtle);
       color: var(--ink);
       border-color: var(--border-strong);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.36;
+      cursor: default;
     }
 
     .icon-btn svg { width: 16px; height: 16px; }
@@ -303,15 +432,63 @@
     /* View Visibility */
     body.tx #ig-view, body.ti #x-view { display: none; }
 
-    /* Page Container */
+    /* Page Container & Left Topic Sidebar Layout */
     .shell {
-      max-width: 1320px;
+      max-width: 1460px;
       margin: 0 auto;
-      padding: 28px 24px 72px;
+      padding: 24px 24px 72px;
     }
 
-    .shell--narrow {
-      max-width: 800px;
+    .workspace {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .topic-sidebar {
+      position: sticky;
+      top: 76px;
+      height: calc(100vh - 96px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      padding: 2px 6px 4px 2px;
+    }
+
+    .topic-sidebar:empty { display: none; }
+
+    .sidebar-label {
+      flex: none;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--ink-muted);
+      padding: 2px 6px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      opacity: 0.8;
+    }
+
+    .work-main {
+      min-width: 0;
+    }
+
+    .work-main--narrow {
+      max-width: 820px;
+    }
+
+    .work-main--wide {
+      max-width: 1140px;
     }
 
     /* Section Header & Filter Bar */
@@ -451,12 +628,538 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .seg--icons {
+      gap: 2px;
+      padding: 3px;
+    }
+
+    .seg--icons button {
+      position: relative;
+      width: 34px;
+      height: 30px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      transition: background 150ms var(--ease), color 150ms var(--ease), transform 160ms var(--spring), box-shadow 150ms var(--ease);
+    }
+
+    .seg--icons button svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 200ms var(--spring);
+    }
+
+    .seg--icons button:hover svg {
+      transform: scale(1.12);
+    }
+
+    .seg--icons button:active svg {
+      transform: scale(0.92);
+    }
+
+    .seg--icons button[data-v="open"].on,
+    .seg--icons button[data-m="grouped"].on,
+    .seg--icons button[data-s="me"].on {
+      color: var(--accent);
+    }
+
+    .seg--icons button[data-v="done"].on {
+      color: var(--ok);
+    }
+
+    .seg--icons button[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%) translateY(4px);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+      transition: opacity 140ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .seg--icons button[data-tip]:hover::after,
+    .seg--icons button[data-tip]:focus-visible::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Left Sidebar Topic List */
+    .deck-rail {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .deck-rail:empty { display: none; }
+
+    .deck-card {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 64px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      transition: background 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease), transform 180ms var(--spring), box-shadow 160ms var(--ease);
+    }
+
+    .deck-card:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .deck-card.on {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .deck-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .deck-name {
+      font-size: 15px;
+      font-weight: 550;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: inherit;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-card.on .deck-name {
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .deck-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.2;
+    }
+
+    .deck-count {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .deck-card.on .deck-count {
+      color: var(--accent);
+    }
+
+    .deck-dot {
+      opacity: 0.45;
+    }
+
+    .deck-mode {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-thumbs {
+      display: flex;
+      align-items: center;
+      flex: none;
+      padding: 2px 2px 2px 6px;
+    }
+
+    .deck-mini {
+      width: 40px;
+      height: 48px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 2px solid var(--bg);
+      background: var(--surface-subtle);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      margin-left: -14px;
+      display: block;
+      transition: transform 240ms var(--spring), border-color 160ms var(--ease);
+    }
+
+    .deck-card.on .deck-mini,
+    .deck-card:hover .deck-mini {
+      border-color: var(--surface);
+    }
+
+    .deck-mini:first-child { margin-left: 0; }
+    .deck-mini:only-child { width: 44px; height: 50px; }
+    .deck-card:hover .deck-mini:nth-child(1) { transform: translateX(-3px) rotate(-5deg); }
+    .deck-card:hover .deck-mini:nth-child(2) { transform: translateX(3px) rotate(5deg); }
+    .deck-card:hover .deck-mini:only-child { transform: scale(1.05); }
+
+    .deck-bar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 3px;
+      height: 2px;
+      border-radius: 99px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 160ms var(--ease);
+    }
+
+    .deck-card:hover .deck-bar,
+    .deck-card.on .deck-bar { opacity: 1; }
+
+    .deck-bar i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--ok);
+      transform-origin: left center;
+      transition: transform 260ms var(--ease);
+    }
+
+    .deck-card.on .deck-bar i { background: var(--accent); }
+
+    .group-ic {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    .group-ic svg { width: 13px; height: 13px; }
+
+    /* Active Topic Banner */
+    .topic-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      flex-wrap: wrap;
+      animation: bannerIn 200ms var(--ease) both;
+    }
+
+    .topic-banner:empty { display: none; }
+
+    .tb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tb-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .tb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .tb-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Grouped Sections */
+    .groups-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .group-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .group-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px 9px;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: border-color 140ms var(--ease);
+    }
+
+    .group-hd:hover { border-bottom-color: var(--border-strong); }
+
+    .group-hd-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .group-hd-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .group-chev {
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted);
+      flex: none;
+      transition: transform 220ms var(--ease);
+    }
+
+    .group-body-wrap {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 260ms var(--ease), opacity 220ms var(--ease);
+    }
+
+    .group-body-inner {
+      overflow: hidden;
+    }
+
+    .group-sec.collapsed .group-chev { transform: rotate(-90deg); }
+    .group-sec.collapsed .group-body-wrap { grid-template-rows: 0fr; opacity: 0; }
+
+    .group-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .group-cnt {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-subtle);
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .group-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    /* Type-Adaptive X Layouts: Visual Showcase Board & 2-Col App Shelf */
+    .shell--wide-x {
+      max-width: 1120px;
+    }
+
+    .x-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .x-shelf {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .x-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease), transform 160ms var(--ease), box-shadow 160ms var(--ease), opacity 200ms var(--ease);
+    }
+
+    .x-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .x-card.done { opacity: 0.58; }
+    .x-card.done:hover { opacity: 0.88; }
+    .x-card.done .x-author-name {
+      text-decoration: line-through;
+      text-decoration-color: var(--ink-muted);
+    }
+
+    .x-card-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .x-card-media:empty { display: none; }
+
+    .x-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 280ms var(--ease);
+    }
+
+    .x-card:hover .x-card-media img { transform: scale(1.025); }
+
+    .x-card-body {
+      padding: 13px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .x-card-summary {
+      font-size: 14px;
+      line-height: 1.52;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .x-card-foot {
+      padding: 9px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .x-shelf-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease), background 150ms var(--ease), opacity 200ms var(--ease);
+    }
+
+    .x-shelf-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .x-shelf-card.done { opacity: 0.56; }
+    .x-shelf-card.done .x-author-name {
+      text-decoration: line-through;
+      text-decoration-color: var(--ink-muted);
+    }
+
+    .x-shelf-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .x-shelf-thumb {
+      width: 64px;
+      height: 48px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      flex: none;
+    }
+
+    .x-shelf-thumb:empty { display: none; }
+    .x-shelf-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .x-shelf-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
     /* Instagram Gallery Grid */
     #g {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
       gap: 18px;
       align-items: stretch;
+    }
+
+    #g.is-grouped {
+      display: block;
     }
 
     .ig-card {
@@ -552,6 +1255,55 @@
     .chip--num {
       background: rgba(20, 20, 19, 0.64);
       color: #f3f3f0;
+    }
+
+    .chip--later {
+      background: rgba(217, 119, 6, 0.14);
+      color: #b45309;
+      border: 1px solid rgba(217, 119, 6, 0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    :root[data-theme="dark"] .chip--later {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.32);
+    }
+
+    .chip--later svg { width: 11px; height: 11px; flex: none; }
+
+    /* Topbar Swipe Mode trigger */
+    .swipe-mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--spring);
+    }
+
+    .swipe-mode-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .swipe-mode-btn:active { transform: scale(0.96); }
+    .swipe-mode-btn svg { width: 14px; height: 14px; flex: none; }
+
+    .swipe-mode-btn .kbd {
+      margin-left: 1px;
     }
 
     .ig-body {
@@ -661,9 +1413,10 @@
       fill: none;
       stroke-linecap: round;
       stroke-linejoin: round;
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
       opacity: 0;
-      transform: scale(0.7);
-      transition: opacity 140ms var(--ease), transform 140ms var(--ease);
+      transition: stroke-dashoffset 220ms var(--ease), opacity 140ms var(--ease);
     }
 
     .ck:hover .box { border-color: var(--ink-muted); }
@@ -672,12 +1425,13 @@
     .mdone.on .box {
       background: var(--ok);
       border-color: var(--ok);
+      animation: boxPop 260ms var(--spring);
     }
 
     .ck input:checked + .box svg,
     .mdone.on .box svg {
       opacity: 1;
-      transform: scale(1);
+      stroke-dashoffset: 0;
     }
 
     .ck input:focus-visible + .box {
@@ -717,6 +1471,22 @@
     }
 
     .btn svg { width: 13.5px; height: 13.5px; flex: none; }
+    .grok-bot-ic {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      object-fit: cover;
+      flex: none;
+      display: block;
+      box-shadow: 0 0 0 0.5px rgba(20, 20, 19, 0.16);
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+    .swipe-ic .grok-bot-ic {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+    }
 
     .btn--icon {
       width: 28px;
@@ -750,9 +1520,10 @@
       overflow: hidden;
     }
 
-    #gx.is-empty {
+    #gx.is-empty, #gx.is-grouped {
       background: transparent;
       border: 0;
+      overflow: visible;
     }
 
     .x-row {
@@ -760,6 +1531,7 @@
       grid-template-columns: 28px minmax(0, 1fr) auto;
       gap: 14px;
       padding: 18px 20px;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       cursor: pointer;
       transition: background 150ms var(--ease), opacity 200ms var(--ease);
@@ -789,6 +1561,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      animation: imgIn 240ms var(--ease) both;
       transition: transform 280ms var(--ease);
     }
 
@@ -1278,47 +2051,1161 @@
 
     .mnav-btn svg { width: 15px; height: 15px; }
 
+    /* Swipe Actions (Left = Done, Right = Ask Grok Bot) */
+    #g, #gx, .group-grid, .group-list, .x-board, .x-shelf {
+      position: relative;
+      overscroll-behavior-x: contain;
+    }
+
+    .ig-card, .x-item {
+      touch-action: pan-y;
+    }
+
+    .ig-card img, .x-item img {
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+
+    .swipe-active {
+      position: relative;
+      z-index: 4 !important;
+      animation: none !important;
+      transition: box-shadow 180ms var(--ease), border-color 180ms var(--ease), border-radius 160ms var(--ease) !important;
+      will-change: transform;
+      cursor: grabbing !important;
+      border-color: var(--border-strong) !important;
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.05),
+        0 14px 32px -6px rgba(0, 0, 0, calc(0.08 + var(--swipe-p, 0) * 0.1)) !important;
+    }
+
+    :root[data-theme="dark"] .swipe-active {
+      box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.32),
+        0 16px 36px -6px rgba(0, 0, 0, calc(0.36 + var(--swipe-p, 0) * 0.24)) !important;
+    }
+
+    .x-row.swipe-active,
+    .x-row.swipe-settling,
+    .x-row.swipe-dismiss-left {
+      border-radius: 11px;
+    }
+
+    .swipe-settling {
+      position: relative;
+      z-index: 4 !important;
+      animation: none !important;
+      transition:
+        transform 380ms cubic-bezier(0.22, 1.24, 0.36, 1),
+        opacity 220ms var(--ease),
+        box-shadow 300ms var(--ease),
+        border-radius 260ms var(--ease) !important;
+    }
+
+    .swipe-dismiss-left {
+      position: relative;
+      z-index: 4 !important;
+      animation: none !important;
+      transition:
+        transform 240ms cubic-bezier(0.36, 0, 0.66, -0.1),
+        opacity 190ms var(--ease) !important;
+      pointer-events: none;
+    }
+
+    @keyframes swipeAskFlash {
+      0% { box-shadow: 0 0 0 0 rgba(31, 94, 255, 0.45); transform: scale(1); }
+      45% { box-shadow: 0 0 0 6px rgba(31, 94, 255, 0); transform: scale(1.06); }
+      100% { box-shadow: 0 0 0 0 rgba(31, 94, 255, 0); transform: scale(1); }
+    }
+
+    .ask-flash {
+      animation: swipeAskFlash 460ms var(--ease);
+    }
+
+    @keyframes countPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    .count-pop {
+      display: inline-block;
+      animation: countPop 280ms var(--spring);
+    }
+
+    body.is-swiping,
+    body.is-swiping * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+
+    .swipe-tray {
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      padding: 0 22px;
+      overflow: hidden;
+      opacity: 0;
+      transition:
+        background 200ms var(--ease),
+        color 180ms var(--ease),
+        opacity 150ms var(--ease),
+        transform 220ms var(--ease);
+    }
+
+    .swipe-tray.show { opacity: 1; }
+
+    .swipe-tray.dir-left {
+      justify-content: flex-end;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .swipe-tray.dir-left.armed {
+      background: var(--ok);
+      color: #ffffff;
+    }
+
+    .swipe-tray.dir-right {
+      justify-content: flex-start;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .swipe-tray.dir-right.armed {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .swipe-tray.collapsing {
+      opacity: 0;
+      transform: scaleY(0.92);
+      transition: opacity 160ms var(--ease), transform 180ms var(--ease);
+    }
+
+    .swipe-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      will-change: transform, opacity;
+      transition: opacity 120ms var(--ease);
+    }
+
+    .swipe-tray.armed .swipe-pill {
+      transition: transform 260ms var(--spring), opacity 140ms var(--ease);
+      transform: translate3d(0, 0, 0) scale(1.04) !important;
+      opacity: 1 !important;
+    }
+
+    .swipe-badge {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 99px;
+      display: grid;
+      place-items: center;
+      flex: none;
+      background: rgba(255, 255, 255, 0.65);
+      transition: transform 280ms var(--spring), background 180ms var(--ease), box-shadow 200ms var(--ease);
+    }
+
+    :root[data-theme="dark"] .swipe-badge {
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .swipe-badge::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 2px solid currentColor;
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+    }
+
+    @keyframes swipeRipple {
+      0% { opacity: 0.65; transform: scale(0.96); }
+      100% { opacity: 0; transform: scale(1.75); }
+    }
+
+    @keyframes swipeIcPop {
+      0% { transform: scale(0.72) rotate(-14deg); }
+      60% { transform: scale(1.18) rotate(5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes swipeLabelIn {
+      from { opacity: 0.25; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .swipe-tray.armed .swipe-badge {
+      background: rgba(255, 255, 255, 0.24);
+      transform: scale(1.14);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .swipe-tray.armed .swipe-badge::after {
+      animation: swipeRipple 420ms var(--ease) forwards;
+    }
+
+    .swipe-tray.armed .swipe-ic {
+      animation: swipeIcPop 320ms var(--spring);
+    }
+
+    .swipe-label {
+      display: inline-block;
+    }
+
+    .swipe-label.swap {
+      animation: swipeLabelIn 190ms var(--ease);
+    }
+
+    .swipe-ring {
+      position: absolute;
+      inset: 0;
+      width: 36px;
+      height: 36px;
+      transform: rotate(-90deg);
+    }
+
+    .swipe-ring circle {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 100.53;
+      stroke-dashoffset: 100.53;
+      transition: stroke-dashoffset 45ms linear, opacity 180ms var(--ease);
+    }
+
+    .swipe-tray.armed .swipe-ring circle {
+      stroke-dashoffset: 0 !important;
+      opacity: 0.45;
+    }
+
+    .swipe-ic {
+      width: 16px;
+      height: 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .swipe-ic svg {
+      width: 16px;
+      height: 16px;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
       bottom: 20px;
       left: 50%;
-      transform: translateX(-50%) translateY(12px);
+      transform: translateX(-50%) translateY(14px) scale(0.96);
       z-index: 60;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 14px;
-      border-radius: 10px;
+      gap: 10px;
+      padding: 10px 14px 11px;
+      border-radius: 11px;
       background: var(--ink);
       color: var(--bg);
       font-size: 13px;
       font-weight: 500;
       box-shadow: var(--shadow-md);
+      overflow: hidden;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+      transition:
+        opacity 180ms var(--ease),
+        transform 280ms var(--spring);
     }
 
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(0) scale(1);
+      pointer-events: auto;
     }
 
-    .toast svg { width: 15px; height: 15px; flex: none; }
+    .toast svg {
+      width: 15px;
+      height: 15px;
+      flex: none;
+    }
+
+    .toast.show svg {
+      animation: swipeIcPop 320ms var(--spring);
+    }
+
+    .toast-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: currentColor;
+      opacity: 0.32;
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    @keyframes toastDrain {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    .toast.show .toast-bar {
+      animation: toastDrain var(--toast-ms, 3200ms) linear forwards;
+    }
+
+    .toast.show:hover .toast-bar {
+      animation-play-state: paused;
+    }
+
+    .toast-btn {
+      margin-left: 4px;
+      padding: 3px 9px;
+      border: 0;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      color: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 140ms var(--ease), transform 140ms var(--spring);
+    }
+
+    :root[data-theme="dark"] .toast-btn {
+      background: rgba(0, 0, 0, 0.14);
+    }
+
+    .toast-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    :root[data-theme="dark"] .toast-btn:hover { background: rgba(0, 0, 0, 0.24); }
+    .toast-btn:active { transform: scale(0.93); }
+
+    /* ================= SWIPE DECK MODE (AVEC-STYLE TRIAGE) ================= */
+    .sm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+      opacity: 0;
+      transform: scale(0.985);
+      pointer-events: none;
+      overscroll-behavior: contain;
+      transition: opacity 220ms var(--ease), transform 260ms var(--ease);
+    }
+
+    .sm-overlay.open {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .sm-overlay[hidden] { display: none; }
+
+    .sm-top {
+      height: 56px;
+      flex: none;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .sm-top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .sm-tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .sm-tabs button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--spring);
+    }
+
+    .sm-tabs button:hover { color: var(--ink); }
+    .sm-tabs button:active { transform: scale(0.96); }
+    .sm-tabs button.on {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .sm-tabs button svg { width: 13px; height: 13px; flex: none; }
+
+    .sm-topic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 8px 0 10px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .sm-topic-pill[hidden] { display: none; }
+
+    .sm-topic-pill button {
+      display: grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 0;
+      border-radius: 99px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .sm-topic-pill button:hover { background: rgba(31, 94, 255, 0.16); }
+    .sm-topic-pill button svg { width: 12px; height: 12px; }
+
+    .sm-counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .sm-counter strong { color: var(--ink); font-weight: 650; }
+
+    .sm-top-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .sm-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease), opacity 140ms var(--ease), transform 140ms var(--spring);
+    }
+
+    .sm-pill-btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .sm-pill-btn:active:not(:disabled) { transform: scale(0.96); }
+    .sm-pill-btn:disabled { opacity: 0.42; cursor: default; }
+    .sm-pill-btn svg { width: 14px; height: 14px; flex: none; }
+
+    .sm-main {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 20px 26px;
+      gap: 18px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Avec-style centered top feedback toast */
+    .sm-toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px) scale(0.95);
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 550;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease), transform 260ms var(--spring);
+    }
+
+    .sm-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .sm-toast svg { width: 15px; height: 15px; flex: none; }
+
+    .sm-stage-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .sm-cue {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 112px;
+      flex: none;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.42;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 160ms var(--ease), transform 220ms var(--spring), color 160ms var(--ease);
+    }
+
+    .sm-cue-ring {
+      width: 46px;
+      height: 46px;
+      border-radius: 99px;
+      border: 1.5px dashed var(--border-strong);
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      transition: border-color 160ms var(--ease), background 160ms var(--ease), transform 220ms var(--spring), color 160ms var(--ease);
+    }
+
+    .sm-cue-ring svg { width: 19px; height: 19px; }
+    .sm-cue-ring .grok-bot-ic { width: 22px; height: 22px; border-radius: 6px; }
+
+    .sm-cue--left.lit {
+      opacity: 1;
+      color: #d97706;
+      transform: translateX(-6px) scale(1.06);
+    }
+
+    .sm-cue--left.lit .sm-cue-ring {
+      border-style: solid;
+      border-color: #d97706;
+      background: rgba(217, 119, 6, 0.14);
+      transform: scale(1.1);
+    }
+
+    .sm-cue--right.lit {
+      opacity: 1;
+      color: var(--accent);
+      transform: translateX(6px) scale(1.06);
+    }
+
+    .sm-cue--right.lit .sm-cue-ring {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: scale(1.1);
+    }
+
+    .sm-stage {
+      position: relative;
+      width: min(580px, calc(100vw - 32px));
+      height: min(100%, 620px);
+      min-height: 360px;
+      flex: none;
+    }
+
+    .sm-card {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 20px 52px -14px rgba(20, 20, 19, 0.14), 0 2px 6px rgba(20, 20, 19, 0.04);
+      overflow: hidden;
+      will-change: transform, opacity;
+      transform-origin: 50% 82%;
+      touch-action: pan-y;
+    }
+
+    :root[data-theme="dark"] .sm-card {
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .sm-card.is-top {
+      z-index: 3;
+      cursor: grab;
+      transition: transform 360ms cubic-bezier(0.22, 1.22, 0.36, 1), opacity 220ms var(--ease), box-shadow 220ms var(--ease);
+    }
+
+    .sm-card.is-top.dragging {
+      cursor: grabbing;
+      transition: none !important;
+      box-shadow: 0 28px 66px -12px rgba(20, 20, 19, 0.22), 0 4px 12px rgba(20, 20, 19, 0.08);
+    }
+
+    .sm-card.is-top.flying-right {
+      transition: transform 270ms cubic-bezier(0.32, 0, 0.67, 0), opacity 240ms var(--ease) !important;
+      transform: translate3d(128%, 24px, 0) rotate(16deg) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    .sm-card.is-top.flying-left {
+      transition: transform 270ms cubic-bezier(0.32, 0, 0.67, 0), opacity 240ms var(--ease) !important;
+      transform: translate3d(-128%, 24px, 0) rotate(-16deg) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    .sm-card.is-top.flying-done {
+      transition: transform 270ms cubic-bezier(0.32, 0, 0.67, 0), opacity 240ms var(--ease) !important;
+      transform: translate3d(0, -110%, 0) scale(0.94) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    .sm-card.is-next {
+      z-index: 2;
+      pointer-events: none;
+      transform: translate3d(0, 14px, 0) scale(0.955);
+      opacity: 0.72;
+      transition: transform 320ms var(--ease), opacity 260ms var(--ease);
+    }
+
+    .sm-card.is-next.tracking {
+      transition: none !important;
+    }
+
+    .sm-card.is-third {
+      z-index: 1;
+      pointer-events: none;
+      transform: translate3d(0, 26px, 0) scale(0.91);
+      opacity: 0.34;
+      transition: transform 320ms var(--ease), opacity 260ms var(--ease);
+    }
+
+    .sm-card img {
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+
+    /* Full-card Avec color wash overlay during swipe */
+    .sm-wash {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      border-radius: inherit;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      opacity: 0;
+      color: #ffffff;
+      transition: opacity 120ms var(--ease);
+    }
+
+    .sm-wash.tracking { transition: none !important; }
+    .sm-wash.dir-right { background: rgba(31, 94, 255, 0.94); }
+    .sm-wash.dir-left { background: rgba(217, 119, 6, 0.94); }
+    .sm-wash.dir-done { background: rgba(22, 163, 74, 0.94); }
+
+    .sm-wash-ic {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      transform: scale(0.84);
+      transition: transform 260ms var(--spring), background 160ms var(--ease);
+    }
+
+    .sm-wash.armed .sm-wash-ic {
+      transform: scale(1.08);
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .sm-wash-ic svg { width: 32px; height: 32px; }
+    .sm-wash-ic .grok-bot-ic {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .sm-wash-label {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .sm-wash-sub {
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    /* Card interior */
+    .sm-card-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      flex: none;
+    }
+
+    .sm-card-who {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .sm-card-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 99px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      overflow: hidden;
+      flex: none;
+      border: 1px solid var(--border);
+    }
+
+    .sm-card-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .sm-card-names {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sm-card-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .sm-card-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sm-card-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+
+    .sm-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 550;
+      white-space: nowrap;
+    }
+
+    .sm-card-bd {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      padding: 18px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sm-ig-media {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #141413;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 390px;
+      flex: none;
+    }
+
+    .sm-ig-media img {
+      max-width: 100%;
+      max-height: 390px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .sm-ig-media iframe {
+      width: 100%;
+      height: 390px;
+      border: 0;
+      background: #ffffff;
+    }
+
+    .sm-reel-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 99px;
+      background: rgba(17, 17, 16, 0.76);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 140ms var(--ease), transform 140ms var(--spring);
+    }
+
+    .sm-reel-btn:hover { background: rgba(17, 17, 16, 0.92); }
+    .sm-reel-btn:active { transform: scale(0.95); }
+    .sm-reel-btn svg { width: 12px; height: 12px; }
+
+    .sm-note {
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .sm-x-text {
+      font-size: 15.5px;
+      line-height: 1.64;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .sm-x-summary-hint {
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-muted);
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+    }
+
+    .sm-x-media {
+      display: grid;
+      gap: 8px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .sm-x-media img,
+    .sm-x-media video {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: block;
+    }
+
+    .sm-x-media video {
+      object-fit: contain;
+      background: #000000;
+    }
+
+    /* Bottom Floating Action Pill Dock (matching Avec) */
+    .sm-dock {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      z-index: 10;
+    }
+
+    .sm-dock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease), transform 140ms var(--spring);
+    }
+
+    .sm-dock-btn:active { transform: scale(0.95); }
+    .sm-dock-btn svg { width: 15px; height: 15px; flex: none; }
+    .sm-dock-btn .grok-bot-ic { width: 17px; height: 17px; border-radius: 4.5px; }
+
+    .sm-dock-btn--later:hover {
+      background: rgba(217, 119, 6, 0.12);
+      color: #d97706;
+    }
+
+    .sm-dock-btn--done:hover {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .sm-dock-btn--ask {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(31, 94, 255, 0.38);
+    }
+
+    .sm-dock-btn--ask:hover {
+      background: color-mix(in srgb, var(--accent) 88%, #000000);
+      color: #ffffff;
+    }
+
+    .sm-dock-btn--ask .kbd {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .sm-dock-sep {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .sm-dock-icon {
+      width: 38px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .sm-dock-icon:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    /* All Caught Up Completion State */
+    .sm-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
+      animation: itemIn 280ms var(--ease) both;
+    }
+
+    .sm-empty-ic {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      display: grid;
+      place-items: center;
+    }
+
+    .sm-empty-ic svg { width: 28px; height: 28px; }
+    .sm-empty h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .sm-empty p { margin: 0; font-size: 14px; color: var(--ink-secondary); max-width: 36ch; }
+
+    .sm-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 4px 0 6px;
+    }
+
+    .sm-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: var(--surface-subtle);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .sm-stat strong { color: var(--ink); }
+
+    .sm-empty-acts {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 920px) {
+      .sm-cue { display: none; }
+    }
+
+    @media (max-width: 720px) {
+      .sm-top { padding: 0 12px; gap: 6px; grid-template-columns: auto 1fr auto; }
+      .sm-tabs button span { display: none; }
+      .sm-topic-pill { display: none; }
+      .sm-main { padding: 14px 12px 18px; gap: 12px; }
+      .sm-stage { width: calc(100vw - 24px); min-height: 0; }
+      .sm-dock { max-width: calc(100vw - 24px); overflow-x: auto; }
+      .sm-dock-btn { padding: 0 11px; font-size: 12.5px; height: 36px; }
+      .sm-dock-btn .kbd { display: none; }
+      .swipe-mode-btn span { display: none; }
+      .swipe-mode-btn { padding: 0 9px; }
+    }
 
     /* Responsive */
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .topic-sidebar {
+        position: static;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+      }
+      .sidebar-label { display: none; }
+      .deck-rail {
+        flex: none;
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        gap: 6px;
+        scrollbar-width: none;
+      }
+      .deck-rail::-webkit-scrollbar { display: none; }
+      .deck-card {
+        width: auto;
+        flex: 0 0 auto;
+        min-height: 0;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        padding: 7px 12px;
+        gap: 8px;
+      }
+      .deck-meta { flex-direction: row; align-items: center; gap: 6px; }
+      .deck-name { font-size: 13.5px; }
+      .deck-count { font-size: 12px; }
+      .deck-mode, .deck-dot, .deck-thumbs, .deck-bar { display: none; }
+      .work-main--narrow, .work-main--wide { max-width: none; }
+    }
+
     @media (max-width: 720px) {
       .topbar-inner { padding: 10px 14px; gap: 10px; }
       .progress-track { display: none; }
       .shell { padding: 18px 14px 56px; }
       .head-title { font-size: 19px; }
       .search-box { max-width: none; flex: 1 1 100%; }
-      #g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      #g, .group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      #g.is-grouped { display: block; }
       .ig-foot { padding: 8px 10px; flex-wrap: wrap; }
       .x-row { padding: 14px; gap: 10px; }
       .x-summary { font-size: 14.5px; }
       .x-thumb { width: 92px; height: 92px; }
+      .x-shelf, .x-board { grid-template-columns: 1fr; }
       .kbd { display: none; }
       .md { padding: 12px; }
     }
@@ -1330,7 +3217,8 @@
     }
 
     @media (max-width: 440px) {
-      #g { grid-template-columns: 1fr; }
+      #g, .group-grid { grid-template-columns: 1fr; }
+      #g.is-grouped { display: block; }
       .nav-tab { padding: 6px 9px; font-size: 13px; }
       .progress-text { font-size: 12px; }
     }
@@ -1347,13 +3235,13 @@
   <header class="topbar">
     <div class="topbar-inner">
       <nav class="nav-tabs" id="gt" aria-label="Collections">
-        <button type="button" class="nav-tab on" data-t="ig" title="Instagram (Space + 1)">
+        <button type="button" class="nav-tab on" data-t="ig" title="Instagram (1 or Space + 1)">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.7a5.1 5.1 0 100 10.2 5.1 5.1 0 000-10.2zm0 8.4a3.3 3.3 0 110-6.6 3.3 3.3 0 010 6.6zm5.3-9.8a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>
           <span>Instagram</span>
           <span class="tab-count" id="ig-open-count">–</span>
           <kbd class="kbd" aria-hidden="true">1</kbd>
         </button>
-        <button type="button" class="nav-tab" data-t="x" title="X Bookmarks (Space + 2)">
+        <button type="button" class="nav-tab" data-t="x" title="X Bookmarks (2 or Space + 2)">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.9 2.3h7l4.8 6.4 5.5-6.4zm-1.2 17.9h1.9L7.1 4.2H5.1L17 20.2z"/></svg>
           <span>X Bookmarks</span>
           <span class="tab-count" id="x-open-count">–</span>
@@ -1362,6 +3250,14 @@
       </nav>
 
       <div class="topbar-right">
+        <button type="button" class="swipe-mode-btn" id="swipe-mode-btn" title="Open Swipe Triage Mode (S)" aria-label="Open Swipe Mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="13" height="15" rx="2.5"/><path d="M17 8h1.5A2.5 2.5 0 0 1 21 10.5v8A2.5 2.5 0 0 1 18.5 21H9.5"/></svg>
+          <span>Swipe</span>
+          <kbd class="kbd" aria-hidden="true">S</kbd>
+        </button>
+        <button type="button" class="icon-btn" id="undo-btn" disabled aria-label="Undo" title="Undo (⌘Z)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        </button>
         <div class="progress-wrap" aria-live="polite">
           <span class="progress-text"><strong id="top-done">0</strong> / <span id="top-tot">0</span> done</span>
           <div class="progress-track" aria-hidden="true"><i class="progress-fill" id="top-bar"></i></div>
@@ -1374,72 +3270,132 @@
   </header>
 
   <section id="ig-view" class="shell">
-    <div class="page-head">
-      <div class="head-row">
-        <div>
-          <h1 class="head-title">Chat with Zyad Ahmed</h1>
-          <p class="head-sub">Instagram · ziad25.5 · shared reels &amp; posts</p>
-        </div>
-      </div>
-      <div class="toolbar">
-        <div class="search-box">
-          <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" class="search-input" id="ig-q" placeholder="Filter by creator or note…" autocomplete="off" aria-label="Filter Instagram items">
-          <button type="button" class="search-clear" id="ig-q-clr" aria-label="Clear search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-        <div class="filters">
-          <div class="seg" id="gv" role="group" aria-label="Status filter">
-            <button type="button" data-v="open" class="on">Open</button>
-            <button type="button" data-v="done">Done</button>
-            <button type="button" data-v="all">All</button>
+    <div class="workspace">
+      <aside class="topic-sidebar" aria-label="Instagram topics">
+        <div class="sidebar-label"><span>Topics</span><span class="sidebar-hint">[ / ]</span></div>
+        <div class="deck-rail" id="ig-topics"></div>
+      </aside>
+      <div class="work-main">
+        <div class="page-head">
+          <div class="head-row">
+            <div>
+              <h1 class="head-title">Chat with Zyad Ahmed</h1>
+              <p class="head-sub">Instagram · ziad25.5 · shared reels &amp; posts</p>
+            </div>
           </div>
-          <div class="seg" id="gs" role="group" aria-label="Sender filter">
-            <button type="button" data-s="all" class="on">Everyone</button>
-            <button type="button" data-s="me">Me</button>
-            <button type="button" data-s="Zyad">Zyad</button>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" class="search-input" id="ig-q" placeholder="Filter by creator or note…" autocomplete="off" aria-label="Filter Instagram items">
+              <button type="button" class="search-clear" id="ig-q-clr" aria-label="Clear search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="filters">
+              <div class="seg seg--icons" id="gv" role="group" aria-label="Status filter">
+                <button type="button" data-v="open" class="on" aria-label="Open items" data-tip="Open">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+                </button>
+                <button type="button" data-v="done" aria-label="Done items" data-tip="Done">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m9 12 2 2 4-4"/></svg>
+                </button>
+                <button type="button" data-v="all" aria-label="All items" data-tip="All">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+                </button>
+              </div>
+              <div class="seg seg--icons" id="gs" role="group" aria-label="Sender filter">
+                <button type="button" data-s="all" class="on" aria-label="Everyone" data-tip="Everyone">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a3.5 3.5 0 0 1 0 6.75"/></svg>
+                </button>
+                <button type="button" data-s="me" aria-label="Sent by me" data-tip="Me">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </button>
+                <button type="button" data-s="Zyad" aria-label="Sent by Zyad" data-tip="Zyad">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 8.5h6l-6 7h6"/></svg>
+                </button>
+              </div>
+              <div class="seg seg--icons" id="go" role="group" aria-label="Sort order">
+                <button type="button" data-o="new" class="on" aria-label="Newest first" data-tip="Newest">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 5h10"/><path d="M11 10h7"/><path d="M11 15h4"/></svg>
+                </button>
+                <button type="button" data-o="old" aria-label="Oldest first" data-tip="Oldest">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="M11 9h4"/><path d="M11 14h7"/><path d="M11 19h10"/></svg>
+                </button>
+              </div>
+              <div class="seg seg--icons" id="ig-mode" role="group" aria-label="Display mode">
+                <button type="button" data-m="stream" class="on" aria-label="Stream view" data-tip="Stream">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+                </button>
+                <button type="button" data-m="grouped" aria-label="Group by topic" data-tip="By Topic">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.75"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.75"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.75"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.75"/></svg>
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="seg" id="go" role="group" aria-label="Sort order">
-            <button type="button" data-o="new" class="on">Newest</button>
-            <button type="button" data-o="old">Oldest</button>
-          </div>
+          <div class="topic-banner" id="ig-banner"></div>
         </div>
+        <main id="g" aria-label="Instagram saved items"></main>
       </div>
     </div>
-    <main id="g" aria-label="Instagram saved items"></main>
   </section>
 
-  <section id="x-view" class="shell shell--narrow">
-    <div class="page-head">
-      <div class="head-row">
-        <div>
-          <h1 class="head-title">X Bookmarks</h1>
-          <p class="head-sub">Saved posts · last 2 months · managed by X Saved</p>
-        </div>
-      </div>
-      <div class="toolbar">
-        <div class="search-box">
-          <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" class="search-input" id="x-q" placeholder="Filter by author or summary…" autocomplete="off" aria-label="Filter X bookmarks">
-          <button type="button" class="search-clear" id="x-q-clr" aria-label="Clear search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-        <div class="filters">
-          <div class="seg" id="xgv" role="group" aria-label="Status filter">
-            <button type="button" data-v="open" class="on">Open</button>
-            <button type="button" data-v="done">Done</button>
-            <button type="button" data-v="all">All</button>
+  <section id="x-view" class="shell">
+    <div class="workspace">
+      <aside class="topic-sidebar" aria-label="X Bookmark topics">
+        <div class="sidebar-label"><span>Topics</span><span class="sidebar-hint">[ / ]</span></div>
+        <div class="deck-rail" id="x-topics"></div>
+      </aside>
+      <div class="work-main work-main--narrow" id="x-main">
+        <div class="page-head">
+          <div class="head-row">
+            <div>
+              <h1 class="head-title">X Bookmarks</h1>
+              <p class="head-sub">Saved posts · last 2 months · managed by X Saved</p>
+            </div>
           </div>
-          <div class="seg" id="xgo" role="group" aria-label="Sort order">
-            <button type="button" data-o="new" class="on">Newest</button>
-            <button type="button" data-o="old">Oldest</button>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" class="search-input" id="x-q" placeholder="Filter by author or summary…" autocomplete="off" aria-label="Filter X bookmarks">
+              <button type="button" class="search-clear" id="x-q-clr" aria-label="Clear search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="filters">
+              <div class="seg seg--icons" id="xgv" role="group" aria-label="Status filter">
+                <button type="button" data-v="open" class="on" aria-label="Open bookmarks" data-tip="Open">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+                </button>
+                <button type="button" data-v="done" aria-label="Done bookmarks" data-tip="Done">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m9 12 2 2 4-4"/></svg>
+                </button>
+                <button type="button" data-v="all" aria-label="All bookmarks" data-tip="All">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+                </button>
+              </div>
+              <div class="seg seg--icons" id="xgo" role="group" aria-label="Sort order">
+                <button type="button" data-o="new" class="on" aria-label="Newest first" data-tip="Newest">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 5h10"/><path d="M11 10h7"/><path d="M11 15h4"/></svg>
+                </button>
+                <button type="button" data-o="old" aria-label="Oldest first" data-tip="Oldest">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="M11 9h4"/><path d="M11 14h7"/><path d="M11 19h10"/></svg>
+                </button>
+              </div>
+              <div class="seg seg--icons" id="x-mode" role="group" aria-label="Display mode">
+                <button type="button" data-m="stream" class="on" aria-label="Stream view" data-tip="Stream">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+                </button>
+                <button type="button" data-m="grouped" aria-label="Group by topic" data-tip="By Topic">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.75"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.75"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.75"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.75"/></svg>
+                </button>
+              </div>
+            </div>
           </div>
+          <div class="topic-banner" id="x-banner"></div>
         </div>
+        <main id="gx" aria-label="X bookmarked posts"></main>
       </div>
     </div>
-    <main id="gx" aria-label="X bookmarked posts"></main>
   </section>
 
   <div class="md" id="md" hidden role="dialog" aria-modal="true" aria-labelledby="mtt">
@@ -1476,6 +3432,86 @@
     </div>
   </div>
 
+  <div class="sm-overlay" id="swipe-mode" hidden role="dialog" aria-modal="true" aria-label="Swipe triage mode">
+    <header class="sm-top">
+      <div class="sm-top-left">
+        <div class="sm-tabs" id="sm-tabs" role="tablist" aria-label="Collection">
+          <button type="button" data-t="ig" class="on" title="Instagram (1)">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.7a5.1 5.1 0 100 10.2 5.1 5.1 0 000-10.2zm0 8.4a3.3 3.3 0 110-6.6 3.3 3.3 0 010 6.6zm5.3-9.8a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>
+            <span>Instagram</span>
+          </button>
+          <button type="button" data-t="x" title="X Bookmarks (2)">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.9 2.3h7l4.8 6.4 5.5-6.4zm-1.2 17.9h1.9L7.1 4.2H5.1L17 20.2z"/></svg>
+            <span>X Bookmarks</span>
+          </button>
+        </div>
+        <span class="sm-topic-pill" id="sm-topic-pill" hidden>
+          <span id="sm-topic-name"></span>
+          <button type="button" id="sm-topic-clear" aria-label="Show all topics" title="Show all topics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </span>
+      </div>
+      <div class="sm-counter" id="sm-counter">Open · <strong>0</strong></div>
+      <div class="sm-top-right">
+        <button type="button" class="sm-pill-btn" id="sm-undo" disabled title="Undo last swipe (⌘Z)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+          <span>Undo</span>
+          <kbd class="kbd" id="sm-undo-kbd" aria-hidden="true">⌘Z</kbd>
+        </button>
+        <button type="button" class="sm-pill-btn" id="sm-close" title="Exit Swipe Mode (Esc or S)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <span>Exit</span>
+          <kbd class="kbd" aria-hidden="true">Esc</kbd>
+        </button>
+      </div>
+    </header>
+
+    <div class="sm-main">
+      <div class="sm-toast" id="sm-toast" role="status" aria-live="polite"></div>
+
+      <div class="sm-stage-wrap">
+        <div class="sm-cue sm-cue--left" id="sm-cue-left" aria-hidden="true">
+          <div class="sm-cue-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <span>← Do Later</span>
+        </div>
+
+        <div class="sm-stage" id="sm-stage"></div>
+
+        <div class="sm-cue sm-cue--right" id="sm-cue-right" aria-hidden="true">
+          <div class="sm-cue-ring">
+            <img class="grok-bot-ic" src="img/grok-bot.png" alt="">
+          </div>
+          <span>Ask Grok Bot →</span>
+        </div>
+      </div>
+
+      <div class="sm-dock" id="sm-dock" role="toolbar" aria-label="Swipe actions">
+        <button type="button" class="sm-dock-btn sm-dock-btn--later" id="sm-act-later" title="Do Later (Left Arrow or swipe left)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Do Later</span>
+          <kbd class="kbd" aria-hidden="true">←</kbd>
+        </button>
+        <button type="button" class="sm-dock-btn sm-dock-btn--done" id="sm-act-done" title="Mark Done (D or Down Arrow)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>Done</span>
+          <kbd class="kbd" aria-hidden="true">D</kbd>
+        </button>
+        <button type="button" class="sm-dock-btn sm-dock-btn--ask" id="sm-act-ask" title="Send to Grok Bot (Right Arrow or swipe right)">
+          <img class="grok-bot-ic" src="img/grok-bot.png" alt="" aria-hidden="true">
+          <span>Ask Grok Bot</span>
+          <kbd class="kbd" aria-hidden="true">→</kbd>
+        </button>
+        <span class="sm-dock-sep" aria-hidden="true"></span>
+        <a class="sm-dock-btn sm-dock-icon" id="sm-act-open" target="_blank" rel="noopener" title="Open original post (O)" aria-label="Open original post">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1491,16 +3527,39 @@
 
       const $ = id => document.getElementById(id);
       const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let activeVT = null;
+      function smoothSwap(fn, dir = "") {
+        if (prefersReducedMotion() || typeof document.startViewTransition !== "function") {
+          fn();
+          return;
+        }
+        if (activeVT) {
+          try { activeVT.skipTransition(); } catch {}
+        }
+        if (dir) document.documentElement.dataset.vt = dir;
+        else delete document.documentElement.dataset.vt;
+        const vt = document.startViewTransition(() => { fn(); });
+        activeVT = vt;
+        vt.finished.finally(() => {
+          if (activeVT === vt) {
+            activeVT = null;
+            delete document.documentElement.dataset.vt;
+          }
+        });
+      }
 
       const ICONS = {
         check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
-        ask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        ask: '<img class="grok-bot-ic" src="img/grok-bot.png" alt="" aria-hidden="true">',
         spin: '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg>',
         alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>',
         ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>',
         eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>',
         inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
         checkCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
         sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>',
         moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
         monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8m-4-4v4"/>'
@@ -1538,21 +3597,177 @@
           else localStorage.setItem("theme-pref", themePref);
         } catch {}
         applyTheme();
+        themeIc.classList.remove("icon-pop");
+        void themeIc.offsetWidth;
+        themeIc.classList.add("icon-pop");
       });
       applyTheme();
 
-      /* Toast helper */
+      /* Toast helper (with live countdown bar & hover-to-pause) */
       let toastTimer;
-      function showToast(msg) {
-        const t = $("toast");
-        t.innerHTML = ICONS.alert + "<span>" + esc(msg) + "</span>";
+      let toastRemain = 0;
+      let toastStartedAt = 0;
+      const toastEl = $("toast");
+      toastEl.addEventListener("mouseenter", () => {
+        if (!toastEl.classList.contains("show") || !toastTimer) return;
+        clearTimeout(toastTimer);
+        toastTimer = null;
+        toastRemain = Math.max(400, toastRemain - (Date.now() - toastStartedAt));
+      });
+      toastEl.addEventListener("mouseleave", () => {
+        if (!toastEl.classList.contains("show") || toastTimer) return;
+        toastStartedAt = Date.now();
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+          toastTimer = null;
+        }, toastRemain);
+      });
+      function showToast(msg, opts) {
+        const t = toastEl;
+        const icon = (opts && opts.icon) || ICONS.alert;
+        const actionLabel = opts && opts.actionLabel;
+        const onAction = opts && opts.onAction;
+        const duration = (opts && opts.duration) || 3200;
+        t.classList.remove("show");
+        t.style.setProperty("--toast-ms", duration + "ms");
+        t.innerHTML = icon + "<span>" + esc(msg) + "</span>"
+          + (actionLabel ? '<button type="button" class="toast-btn">' + esc(actionLabel) + "</button>" : "")
+          + '<i class="toast-bar" aria-hidden="true"></i>';
+        if (actionLabel && onAction) {
+          const btn = t.querySelector(".toast-btn");
+          btn.addEventListener("click", () => {
+            t.classList.remove("show");
+            clearTimeout(toastTimer);
+            toastTimer = null;
+            onAction();
+          }, { once: true });
+        }
+        void t.offsetWidth;
         t.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+        toastRemain = duration;
+        toastStartedAt = Date.now();
+        toastTimer = setTimeout(() => {
+          t.classList.remove("show");
+          toastTimer = null;
+        }, duration);
       }
 
-      /* Track sent "Ask Grok Bot" keys across re-renders */
+      /* Track sent "Ask Grok Bot" keys across re-renders & persisted "Do Later" keys */
       const sentAskKeys = new Set();
+      const LATER_STORAGE_KEY = "checklist-later-v1";
+      const laterKeys = new Set((() => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(LATER_STORAGE_KEY) || "[]");
+          return Array.isArray(raw) ? raw.filter(k => typeof k === "string") : [];
+        } catch {
+          return [];
+        }
+      })());
+      function persistLaterKeys() {
+        try { localStorage.setItem(LATER_STORAGE_KEY, JSON.stringify([...laterKeys])); } catch {}
+      }
+      let swipeModeOpen = false;
+
+      /* Native Undo / Redo History (Cmd+Z / Cmd+Shift+Z on macOS, Ctrl+Z / Ctrl+Shift+Z elsewhere) */
+      const IS_MAC = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
+      const UNDO_KEY_LABEL = IS_MAC ? "⌘Z" : "Ctrl+Z";
+      const REDO_KEY_LABEL = IS_MAC ? "⌘⇧Z" : "Ctrl+Shift+Z";
+      const globalUndoStack = [];
+      const globalRedoStack = [];
+      const undoTopBtn = $("undo-btn");
+      const smUndoKbd = $("sm-undo-kbd");
+      if (smUndoKbd) smUndoKbd.textContent = UNDO_KEY_LABEL;
+      if ($("sm-undo")) $("sm-undo").title = `Undo (${UNDO_KEY_LABEL})`;
+
+      function syncUndoBtn() {
+        if (!undoTopBtn) return;
+        const top = globalUndoStack[globalUndoStack.length - 1];
+        undoTopBtn.disabled = !top;
+        undoTopBtn.title = top ? `Undo ${top.desc} (${UNDO_KEY_LABEL})` : `Nothing to undo (${UNDO_KEY_LABEL})`;
+      }
+
+      function pushGlobalUndo(entry) {
+        globalUndoStack.push(entry);
+        if (globalUndoStack.length > 60) globalUndoStack.shift();
+        globalRedoStack.length = 0;
+        syncUndoBtn();
+      }
+
+      async function applyHistoryState(tab, id, targetChecked, targetLater) {
+        const key = tab === "ig" ? "ig:" + id : "x:" + id;
+        const item = tab === "ig"
+          ? igItems.find(i => String(i.n) === String(id))
+          : xItems.find(i => String(i.id) === String(id));
+        if (!item) return false;
+
+        const checkedChanged = !!item.checked !== !!targetChecked;
+        item.checked = !!targetChecked;
+        if (targetLater) laterKeys.add(key); else laterKeys.delete(key);
+        persistLaterKeys();
+
+        updateHeaderProgress();
+        if (tab === "ig") renderIG(); else renderX();
+
+        // Keep preview modal's Done button in sync if open on this item
+        if (modalState && modalState.items[modalState.i]) {
+          const cur = modalState.items[modalState.i];
+          const curId = cur._el && cur._el.dataset && cur._el.dataset.n;
+          if (String(curId) === String(id) && ((tab === "ig" && cur.type === "ig") || (tab === "x" && cur.type === "x"))) {
+            cur.done = !!targetChecked;
+            $("mdn").classList.toggle("on", cur.done);
+          }
+        }
+
+        if (checkedChanged) {
+          const url = tab === "ig"
+            ? SUPA_IG + "?n=eq." + encodeURIComponent(id)
+            : SUPA_X + "?id=eq." + encodeURIComponent(id);
+          try {
+            const r = await fetch(url, {
+              method: "PATCH",
+              headers: { ...HEADERS, Prefer: "return=minimal" },
+              body: JSON.stringify({ checked: !!targetChecked, updated_at: new Date().toISOString() })
+            });
+            if (!r.ok) throw new Error("fail");
+            if (tab === "ig") loadIG.sig = null; else loadX.sig = null;
+          } catch {
+            showToast("Couldn't sync undo to server");
+          }
+        }
+        return true;
+      }
+
+      async function performGlobalUndo() {
+        if (!globalUndoStack.length) return;
+        const entry = globalUndoStack.pop();
+        globalRedoStack.push(entry);
+        syncUndoBtn();
+        await applyHistoryState(entry.tab, entry.id, entry.prevChecked, entry.prevLater);
+        showToast(`Undid ${entry.desc}`, {
+          icon: ICONS.checkCircle,
+          actionLabel: `Redo (${REDO_KEY_LABEL})`,
+          duration: 3800,
+          onAction: () => performGlobalRedo()
+        });
+      }
+
+      async function performGlobalRedo() {
+        if (!globalRedoStack.length) return;
+        const entry = globalRedoStack.pop();
+        globalUndoStack.push(entry);
+        syncUndoBtn();
+        await applyHistoryState(entry.tab, entry.id, entry.nextChecked, entry.nextLater);
+        showToast(`Redid ${entry.desc}`, {
+          icon: ICONS.checkCircle,
+          actionLabel: `Undo (${UNDO_KEY_LABEL})`,
+          duration: 3400,
+          onAction: () => performGlobalUndo()
+        });
+      }
+
+      if (undoTopBtn) undoTopBtn.addEventListener("click", performGlobalUndo);
+      syncUndoBtn();
       async function askSaved(btn, payload, key) {
         if (btn.dataset.st === "sent" || btn.dataset.st === "load") return;
         btn.dataset.st = "load";
@@ -1592,22 +3807,380 @@
       let igLoaded = false;
       let xLoaded = false;
 
+      function pulseEl(el) {
+        if (!el || prefersReducedMotion()) return;
+        el.classList.remove("count-pop");
+        void el.offsetWidth;
+        el.classList.add("count-pop");
+      }
+
       function updateHeaderProgress() {
         const list = activeTab === "x" ? xItems : igItems;
         const done = list.filter(i => i.checked).length;
         const tot = list.length;
         const pct = tot ? Math.round((done / tot) * 100) : 0;
-        $("top-done").textContent = done;
+        const topDone = $("top-done");
+        if (topDone.textContent !== String(done) && topDone.textContent !== "0") pulseEl(topDone);
+        topDone.textContent = done;
         $("top-tot").textContent = tot;
         $("top-bar").style.transform = `scaleX(${pct / 100})`;
 
-        if (igLoaded) $("ig-open-count").textContent = igItems.filter(i => !i.checked).length;
-        if (xLoaded) $("x-open-count").textContent = xItems.filter(i => !i.checked).length;
+        if (igLoaded) {
+          const igOpen = String(igItems.filter(i => !i.checked).length);
+          const el = $("ig-open-count");
+          if (el.textContent !== igOpen && el.textContent !== "–") pulseEl(el);
+          el.textContent = igOpen;
+        }
+        if (xLoaded) {
+          const xOpen = String(xItems.filter(i => !i.checked).length);
+          const el = $("x-open-count");
+          if (el.textContent !== xOpen && el.textContent !== "–") pulseEl(el);
+          el.textContent = xOpen;
+        }
+      }
+
+      /* ================= SMART TOPIC CLASSIFIER, DECK RAIL & TYPE-ADAPTIVE LAYOUTS ================= */
+      const TOPIC_ICONS = {
+        all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+        ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 6h3M1 9h3m-3 6h3"/></svg>',
+        design: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>',
+        apple: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>',
+        dev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
+        invites: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/></svg>',
+        video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3V9z"/></svg>',
+        growth: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+        health: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+        general: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>'
+      };
+
+      const TOPICS = [
+        {
+          id: "ai",
+          label: "AI & Agents",
+          xLayout: "feed",
+          strong: [/\b(claude|codex|gemini|grok|chatgpt|gpt[\s-]?\d|openai|anthropic|llm|mcp|antigravity|devin|cursor|openclaw|agentic|subagent|deepseek|perplexity|midjourney|notebooklm|copilot)\b/i],
+          weak: [/\b(ai|agent|agents|prompt|prompts|model|models|token|tokens|quota|skills?|bot|bots|rag|evals?|inference|embedding|finetun\w*)\b/i]
+        },
+        {
+          id: "design",
+          label: "Design & UI",
+          xLayout: "board",
+          strong: [/\b(ui|ux|figma|typography|landing page|hero[\s-]?section|design system|animation|keyframes|css|tailwind|framer|webflow|dribbble|awwwards|reanimate|shader|webgl|ascii)\b/i],
+          weak: [/\b(design|designer|designers|fonts?|layout|effects?|navigations?|dashboard|footer|brand|branding|motion|template|redesign|slop|aesthetic|palette|icons?)\b/i]
+        },
+        {
+          id: "apple",
+          label: "Mac, iOS & Apps",
+          xLayout: "shelf",
+          strong: [/\b(macos|macbook|iphone|ipad|ios|airpods|app store|windowserver|finder|swift|xcode|siri|hocusfocus|lanesmac|fileos|simslim|glanceformac|apple)\b/i],
+          weak: [/\b(mac|apps?|trackpad|dock|widget|simulator|shortcut|shortcuts|screen|monitor|desktop|phone)\b/i]
+        },
+        {
+          id: "dev",
+          label: "Dev & Open Source",
+          xLayout: "feed",
+          strong: [/\b(github|open[\s-]?source|codebase|microvm|docker|kubernetes|linux|qemu|kvm|typescript|javascript|python|rust|golang|postgres|supabase|vercel|nextjs|react|cli|sdk|webhook|oauth)\b/i],
+          weak: [/\b(repo|repos|code|coding|developer|developers|dev|api|apis|server|database|terminal|git|ci|deploy|install|command|script|package|library|framework|build|engineer|engineering)\b/i]
+        },
+        {
+          id: "invites",
+          label: "Invitations & Events",
+          xLayout: "board",
+          strong: [/\b(invitation|invitations|invite|invites|wedding|zaffa|farha|bahja|cordially|e-invitation|rsvp|digitalyes)\b/i, /(دعوة|دعوات|زفاف|فرح|خطوبة)/],
+          weak: [/\b(guests?|bridal|ceremony|card|atelier)\b/i]
+        },
+        {
+          id: "video",
+          label: "Video & Media",
+          xLayout: "board",
+          strong: [/\b(video edit\w*|v2video|scarlet|cameraman|filmmak\w*|cinemat\w*|premiere|after effects|davinci|capcut|trilog\w*)\b/i],
+          weak: [/\b(video|videos|camera|film|films|movie|movies|director|photo|photography|youtube|podcast|edit|edits|editing)\b/i]
+        },
+        {
+          id: "growth",
+          label: "Business & Growth",
+          xLayout: "feed",
+          strong: [/\b(hormozi|distribution|cold dm|marketing|startup|saas|revenue|pricing|monetiz\w*|copywriting|funnel|seo)\b/i],
+          weak: [/\b(growth|business|sales|founder|founders|enterprise|money|client|clients|followers?|productivity|career|hiring|strategy|agency)\b/i]
+        },
+        {
+          id: "health",
+          label: "Health & Life",
+          xLayout: "feed",
+          strong: [/\b(nutrition|workout|fitness|calories|protein|sleep|gym|cardio|longevity)\b/i],
+          weak: [/\b(health|healthy|eat|eating|drink|diet|habit|habits|morning|routine|mindset)\b/i]
+        }
+      ];
+
+      const TOPIC_MAP = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+      const TOPIC_LABELS = Object.fromEntries(TOPICS.map(t => [t.id, t.label]));
+      TOPIC_LABELS.general = "General";
+
+      const LAYOUT_LABELS = {
+        board: "Visual Board",
+        shelf: "App Shelf",
+        feed: "Reading Feed"
+      };
+
+      function getTopicXLayout(tid) {
+        return (TOPIC_MAP[tid] && TOPIC_MAP[tid].xLayout) || "feed";
+      }
+
+      function classifyText(text) {
+        const s = String(text || "");
+        let bestId = "general";
+        let bestScore = 0;
+        for (const t of TOPICS) {
+          let score = 0;
+          for (const rx of t.strong) { if (rx.test(s)) score += 3; }
+          for (const rx of t.weak) { if (rx.test(s)) score += 1; }
+          if (score > bestScore) {
+            bestScore = score;
+            bestId = t.id;
+          }
+        }
+        return bestScore >= 1 ? bestId : "general";
+      }
+
+      const igTopicOf = i => classifyText(`${i.creator || ""} ${i.note || ""}`);
+      const xTopicOf = i => {
+        const meta = xMetaCache[i.id];
+        return classifyText(`${i.author || ""} ${i.summary || ""} ${(meta && meta.text) || ""}`);
+      };
+
+      /* ================= PERSISTENT SETTINGS & FILTER MEMORY ================= */
+      const PREFS_KEY = "checklist-prefs-v1";
+      const pickOpt = (val, allowed, fallback) => allowed.includes(val) ? val : fallback;
+      const pickTopic = val => (val === "all" || (typeof val === "string" && Object.prototype.hasOwnProperty.call(TOPIC_LABELS, val))) ? val : "all";
+
+      const savedPrefs = (() => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || "null") || {};
+          const legacyIgMode = localStorage.getItem("ig-mode-pref");
+          const legacyXMode = localStorage.getItem("x-mode-pref");
+          const layouts = {};
+          if (raw.xLayoutByTopic && typeof raw.xLayoutByTopic === "object") {
+            for (const [k, v] of Object.entries(raw.xLayoutByTopic)) {
+              if (Object.prototype.hasOwnProperty.call(TOPIC_LABELS, k) && ["auto", "board", "shelf", "feed"].includes(v)) {
+                layouts[k] = v;
+              }
+            }
+          }
+          return {
+            tab: pickOpt(raw.tab, ["ig", "x"], "ig"),
+            fv: pickOpt(raw.fv, ["open", "done", "all"], "open"),
+            fs: pickOpt(raw.fs, ["all", "me", "Zyad"], "all"),
+            fo: pickOpt(raw.fo, ["new", "old", "smart"], "new"),
+            fq: typeof raw.fq === "string" ? raw.fq : "",
+            ft: pickTopic(raw.ft),
+            igMode: pickOpt(raw.igMode || legacyIgMode, ["stream", "grouped"], "stream"),
+            xv: pickOpt(raw.xv, ["open", "done", "all"], "open"),
+            xo: pickOpt(raw.xo, ["new", "old", "smart"], "new"),
+            xq: typeof raw.xq === "string" ? raw.xq : "",
+            xt: pickTopic(raw.xt),
+            xMode: pickOpt(raw.xMode || legacyXMode, ["stream", "grouped"], "stream"),
+            xLayoutByTopic: layouts,
+            collapsedGroups: Array.isArray(raw.collapsedGroups) ? raw.collapsedGroups.filter(x => typeof x === "string") : []
+          };
+        } catch {
+          return {
+            tab: "ig", fv: "open", fs: "all", fo: "new", fq: "", ft: "all", igMode: "stream",
+            xv: "open", xo: "new", xq: "", xt: "all", xMode: "stream", xLayoutByTopic: {}, collapsedGroups: []
+          };
+        }
+      })();
+
+      const xLayoutByTopic = { ...savedPrefs.xLayoutByTopic };
+      const collapsedGroups = new Set(savedPrefs.collapsedGroups);
+      let igTopicOrder = ["all"];
+      let xTopicOrder = ["all"];
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify({
+            tab: activeTab,
+            fv, fs, fo, fq, ft, igMode,
+            xv, xo, xq, xt, xMode,
+            xLayoutByTopic,
+            collapsedGroups: [...collapsedGroups]
+          }));
+        } catch {}
+      }
+
+      function renderDeckRail({ el, allItems, filteredItems, topicFn, thumbFn, activeTopic, showLayoutHint, onPick }) {
+        const counts = new Map();
+        const thumbs = new Map();
+        for (const it of filteredItems) {
+          const tid = topicFn(it);
+          counts.set(tid, (counts.get(tid) || 0) + 1);
+          const th = thumbFn(it);
+          if (th) {
+            if (!thumbs.has(tid)) thumbs.set(tid, []);
+            if (thumbs.get(tid).length < 3) thumbs.get(tid).push(th);
+          }
+        }
+        const totalByTopic = new Map();
+        const doneByTopic = new Map();
+        for (const it of allItems) {
+          const tid = topicFn(it);
+          totalByTopic.set(tid, (totalByTopic.get(tid) || 0) + 1);
+          if (it.checked) doneByTopic.set(tid, (doneByTopic.get(tid) || 0) + 1);
+        }
+
+        if (counts.size <= 1) {
+          el.innerHTML = "";
+          return ["all"];
+        }
+
+        const ordered = [...counts.entries()].sort((a, b) => {
+          if (a[0] === "general") return 1;
+          if (b[0] === "general") return -1;
+          return b[1] - a[1];
+        });
+
+        const totalDone = allItems.filter(i => i.checked).length;
+        const allRatio = allItems.length ? totalDone / allItems.length : 0;
+        const allThumbs = [];
+        for (const it of filteredItems) {
+          const th = thumbFn(it);
+          if (th && allThumbs.length < 3) allThumbs.push(th);
+        }
+
+        const deckHTML = (id, name, count, ratio, thList, layoutHint) => {
+          const minis = thList.length
+            ? `<div class="deck-thumbs">${thList.slice(0, 2).map(u => `<img class="deck-mini" loading="lazy" src="${esc(u)}" alt="" referrerpolicy="no-referrer">`).join("")}</div>`
+            : "";
+          return `<button type="button" class="deck-card ${activeTopic === id ? "on" : ""}" data-tp="${id}">
+            <span class="deck-meta">
+              <span class="deck-name">${esc(name)}</span>
+              <span class="deck-sub">
+                <span class="deck-count">${count}</span>
+                ${layoutHint ? `<span class="deck-dot" aria-hidden="true">·</span><span class="deck-mode">${esc(layoutHint)}</span>` : ""}
+              </span>
+            </span>
+            ${minis}
+            <span class="deck-bar" aria-hidden="true"><i style="transform:scaleX(${ratio.toFixed(3)})"></i></span>
+          </button>`;
+        };
+
+        const cards = [deckHTML("all", "All topics", filteredItems.length, allRatio, allThumbs, "")];
+        for (const [tid, cnt] of ordered) {
+          const tTot = totalByTopic.get(tid) || cnt;
+          const tDone = doneByTopic.get(tid) || 0;
+          const hint = showLayoutHint ? LAYOUT_LABELS[getTopicXLayout(tid)] : "";
+          cards.push(deckHTML(tid, TOPIC_LABELS[tid] || tid, cnt, tTot ? tDone / tTot : 0, thumbs.get(tid) || [], hint));
+        }
+
+        el.innerHTML = cards.join("");
+        el.onclick = e => {
+          const b = e.target.closest("button.deck-card");
+          if (!b) return;
+          const next = b.dataset.tp === activeTopic ? "all" : b.dataset.tp;
+          onPick(next);
+        };
+        return ["all", ...ordered.map(([tid]) => tid)];
+      }
+
+      function renderTopicBanner({ el, topicId, count, layoutOverride, defaultLayout, onLayoutChange, onStep, onClear }) {
+        if (topicId === "all") {
+          el.innerHTML = "";
+          return;
+        }
+        const activeLayout = layoutOverride === "auto" ? defaultLayout : layoutOverride;
+        const layoutSwitcher = defaultLayout
+          ? `<div class="seg" role="group" aria-label="View style">
+              <button type="button" data-xl="auto" class="${layoutOverride === "auto" ? "on" : ""}">Auto (${LAYOUT_LABELS[defaultLayout]})</button>
+              <button type="button" data-xl="board" class="${layoutOverride === "board" ? "on" : ""}">Board</button>
+              <button type="button" data-xl="shelf" class="${layoutOverride === "shelf" ? "on" : ""}">Shelf</button>
+              <button type="button" data-xl="feed" class="${layoutOverride === "feed" ? "on" : ""}">Feed</button>
+            </div>`
+          : "";
+        el.innerHTML = `<div class="tb-left">
+          <span class="group-ic" style="width:26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent)">${TOPIC_ICONS[topicId] || TOPIC_ICONS.general}</span>
+          <span class="tb-title">${esc(TOPIC_LABELS[topicId] || topicId)}</span>
+          <span class="tb-badge">${count} ${count === 1 ? "item" : "items"}</span>
+        </div>
+        <div class="tb-right">
+          ${layoutSwitcher}
+          <button type="button" class="mnav-btn tb-prev" aria-label="Previous topic" title="Previous topic ([)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="mnav-btn tb-next" aria-label="Next topic" title="Next topic (])">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <button type="button" class="btn tb-clear">All topics</button>
+        </div>`;
+        el.onclick = e => {
+          const lb = e.target.closest("button[data-xl]");
+          if (lb && onLayoutChange) { onLayoutChange(lb.dataset.xl); return; }
+          if (e.target.closest(".tb-prev")) { onStep(-1); return; }
+          if (e.target.closest(".tb-next")) { onStep(1); return; }
+          if (e.target.closest(".tb-clear")) { onClear(); }
+        };
+      }
+
+      function groupItems(list, mode, keyFn, labelFn) {
+        const map = new Map();
+        for (const it of list) {
+          const k = keyFn(it);
+          if (!map.has(k)) map.set(k, { key: k, label: labelFn(it, k), items: [] });
+          map.get(k).items.push(it);
+        }
+        const groups = [...map.values()];
+        if (mode === "topic") {
+          groups.sort((a, b) => {
+            if (a.key === "general") return 1;
+            if (b.key === "general") return -1;
+            return b.items.length - a.items.length;
+          });
+        }
+        return groups;
+      }
+
+      function renderGroupsHTML(prefix, groups, bodyClassFn, itemRendererFn, badgeFn) {
+        return `<div class="groups-stack">${groups.map(gr => {
+          const cid = `${prefix}:${gr.key}`;
+          const isCol = collapsedGroups.has(cid);
+          const bodyClass = typeof bodyClassFn === "function" ? bodyClassFn(gr) : bodyClassFn;
+          const badge = badgeFn ? badgeFn(gr) : "";
+          return `<section class="group-sec ${isCol ? "collapsed" : ""}" data-gid="${esc(cid)}">
+            <button type="button" class="group-hd" aria-expanded="${!isCol}">
+              <span class="group-hd-left">
+                <svg class="group-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                <span class="group-ic">${TOPIC_ICONS[gr.key] || TOPIC_ICONS.general}</span>
+                <span class="group-title" dir="auto">${esc(gr.label)}</span>
+              </span>
+              <span class="group-hd-right">
+                ${badge ? `<span class="tb-badge">${esc(badge)}</span>` : ""}
+                <span class="group-cnt">${gr.items.length}</span>
+              </span>
+            </button>
+            <div class="group-body-wrap"><div class="group-body-inner"><div class="group-body ${bodyClass}">${gr.items.map(it => itemRendererFn(it, gr)).join("")}</div></div></div>
+          </section>`;
+        }).join("")}</div>`;
+      }
+
+      function staggerItems(container, selector) {
+        let idx = 0;
+        container.querySelectorAll(selector).forEach(el => {
+          if (idx < 12) {
+            el.style.setProperty("--st", idx);
+            el.classList.add("item-anim");
+            idx++;
+          }
+        });
       }
 
       /* ================= INSTAGRAM ================= */
       const G = $("g");
-      let fv = "open", fs = "all", fo = "new", fq = "";
+      let fv = savedPrefs.fv, fs = savedPrefs.fs, fo = savedPrefs.fo, fq = savedPrefs.fq, ft = savedPrefs.ft;
+      let igMode = savedPrefs.igMode;
+      $("gv").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === fv));
+      $("gs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.s === fs));
+      $("go").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.o === fo));
+      $("ig-mode").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === igMode));
+      $("ig-q").value = fq;
+      $("ig-q-clr").classList.toggle("show", fq.length > 0);
 
       function igSkeletons() {
         G.innerHTML = Array(8).fill(
@@ -1615,16 +4188,32 @@
         ).join("");
       }
 
-      const igOrder = a => [...a].sort((x, y) => (fo === "new" ? y.n - x.n : x.n - y.n));
-      const igMatch = i => {
+      const igOrder = a => {
+        if (fo === "smart") {
+          const counts = new Map();
+          a.forEach(i => { const t = igTopicOf(i); counts.set(t, (counts.get(t) || 0) + 1); });
+          return [...a].sort((x, y) => {
+            const tx = igTopicOf(x), ty = igTopicOf(y);
+            if (tx !== ty) {
+              if (tx === "general") return 1;
+              if (ty === "general") return -1;
+              return (counts.get(ty) || 0) - (counts.get(tx) || 0) || tx.localeCompare(ty);
+            }
+            return y.n - x.n;
+          });
+        }
+        return [...a].sort((x, y) => (fo === "new" ? y.n - x.n : x.n - y.n));
+      };
+      const igBaseMatch = i => {
         if (fv !== "all" && (fv === "done") !== !!i.checked) return false;
         if (fs !== "all" && i.sender !== fs) return false;
         if (fq) {
-          const hay = `${i.creator || ""} ${i.note || ""} ${i.date || ""} #${i.n}`.toLowerCase();
+          const hay = `${i.creator || ""} ${i.note || ""} ${i.date || ""} #${i.n} ${TOPIC_LABELS[igTopicOf(i)] || ""}`.toLowerCase();
           if (!hay.includes(fq)) return false;
         }
         return true;
       };
+      const igMatch = i => igBaseMatch(i) && (ft === "all" || igTopicOf(i) === ft);
 
       function igCardHTML(i) {
         const key = "ig:" + i.n;
@@ -1637,6 +4226,7 @@
             <img loading="lazy" src="${esc(i.image)}" alt="${esc(i.creator || "Instagram post")}">
             <div class="ig-badges">
               <span class="chip ${i.sender === "me" ? "chip--me" : "chip--zy"}">${i.sender === "me" ? "Me" : "Zyad"}</span>
+              ${!i.checked && laterKeys.has(key) ? `<span class="chip chip--later">${ICONS.clock}Later</span>` : ""}
               <span class="chip chip--num">#${i.n}</span>
             </div>
           </div>
@@ -1663,9 +4253,33 @@
 
       function renderIG() {
         updateHeaderProgress();
-        const visible = igOrder(igItems.filter(igMatch));
+        const base = igItems.filter(igBaseMatch);
+        igTopicOrder = renderDeckRail({
+          el: $("ig-topics"),
+          allItems: igItems,
+          filteredItems: base,
+          topicFn: igTopicOf,
+          thumbFn: i => i.image || "",
+          activeTopic: ft,
+          showLayoutHint: false,
+          onPick: next => {
+            const curIdx = igTopicOrder.indexOf(ft);
+            const nextIdx = igTopicOrder.indexOf(next);
+            const dir = curIdx >= 0 && nextIdx >= 0 && curIdx !== nextIdx ? (nextIdx > curIdx ? "forward" : "back") : "";
+            smoothSwap(() => { ft = next; savePrefs(); renderIG(); }, dir);
+          }
+        });
+        const visible = igOrder(ft === "all" ? base : base.filter(i => igTopicOf(i) === ft));
+        renderTopicBanner({
+          el: $("ig-banner"),
+          topicId: ft,
+          count: visible.length,
+          onStep: d => stepTopic("ig", d),
+          onClear: () => smoothSwap(() => { ft = "all"; savePrefs(); renderIG(); }, "back")
+        });
         if (!visible.length) {
-          const filtered = fs !== "all" || fq !== "" || fv === "done";
+          G.classList.remove("is-grouped");
+          const filtered = fs !== "all" || fq !== "" || fv === "done" || ft !== "all";
           G.innerHTML = `<div class="empty-state">
             <div class="empty-icon">${filtered ? ICONS.inbox : ICONS.checkCircle}</div>
             <p class="empty-title">${filtered ? "No matching items" : "All caught up"}</p>
@@ -1676,15 +4290,29 @@
           if (rb) rb.onclick = resetIGFilters;
           return;
         }
-        G.innerHTML = visible.map(igCardHTML).join("");
+        if (igMode === "grouped" && ft === "all") {
+          G.classList.add("is-grouped");
+          const groups = groupItems(
+            visible,
+            "topic",
+            i => igTopicOf(i),
+            (_i, k) => TOPIC_LABELS[k] || k
+          );
+          G.innerHTML = renderGroupsHTML("ig", groups, "group-grid", igCardHTML);
+        } else {
+          G.classList.remove("is-grouped");
+          G.innerHTML = visible.map(igCardHTML).join("");
+        }
+        staggerItems(G, ".ig-card");
       }
 
       function resetIGFilters() {
-        fv = "open"; fs = "all"; fq = "";
+        fv = "open"; fs = "all"; fq = ""; ft = "all";
         $("ig-q").value = "";
         $("ig-q-clr").classList.remove("show");
         $("gv").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === "open"));
         $("gs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.s === "all"));
+        savePrefs();
         renderIG();
       }
 
@@ -1723,11 +4351,38 @@
         if (!n) return;
         const it = igItems.find(i => i.n === n);
         if (!it) return;
-        it.checked = e.target.checked;
+        const prevChecked = !!it.checked;
+        const key = "ig:" + n;
+        const prevLater = laterKeys.has(key);
+        const nextChecked = !!e.target.checked;
+        const nextLater = nextChecked ? false : prevLater;
+        it.checked = nextChecked;
+        if (nextChecked && prevLater) {
+          laterKeys.delete(key);
+          persistLaterKeys();
+        }
+        const historyEntry = {
+          tab: "ig",
+          id: String(n),
+          prevChecked,
+          nextChecked,
+          prevLater,
+          nextLater,
+          desc: nextChecked ? "marked done" : "moved to Open"
+        };
+        pushGlobalUndo(historyEntry);
+
         const card = e.target.closest(".ig-card");
         if (card) card.classList.toggle("done", it.checked);
         updateHeaderProgress();
-        setTimeout(() => { if (!igMatch(it)) renderIG(); }, 320);
+        if (!igMatch(it)) {
+          if (card && card.dataset.swiped === "1") {
+            renderIG();
+          } else {
+            setTimeout(() => { if (card) card.classList.add("leaving"); }, 140);
+            setTimeout(() => { if (!igMatch(it)) renderIG(); }, 390);
+          }
+        }
 
         const r = await fetch(SUPA_IG + "?n=eq." + n, {
           method: "PATCH",
@@ -1735,7 +4390,11 @@
           body: JSON.stringify({ checked: it.checked, updated_at: new Date().toISOString() })
         });
         if (!r.ok) {
-          it.checked = !it.checked;
+          it.checked = prevChecked;
+          if (prevLater) { laterKeys.add(key); persistLaterKeys(); }
+          const idx = globalUndoStack.lastIndexOf(historyEntry);
+          if (idx >= 0) globalUndoStack.splice(idx, 1);
+          syncUndoBtn();
           showToast("Couldn't save change — reverted");
           renderIG();
         } else {
@@ -1744,6 +4403,17 @@
       });
 
       G.addEventListener("click", e => {
+        const grpBtn = e.target.closest("button.group-hd");
+        if (grpBtn) {
+          const sec = grpBtn.closest(".group-sec");
+          if (!sec) return;
+          const gid = sec.dataset.gid;
+          const nowCol = sec.classList.toggle("collapsed");
+          grpBtn.setAttribute("aria-expanded", String(!nowCol));
+          if (nowCol) collapsedGroups.add(gid); else collapsedGroups.delete(gid);
+          savePrefs();
+          return;
+        }
         const askBtn = e.target.closest("button.ask");
         if (askBtn) {
           const card = askBtn.closest(".ig-card");
@@ -1781,17 +4451,21 @@
         grp.addEventListener("click", e => {
           const b = e.target.closest("button");
           if (!b) return;
-          grp.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-          if (b.dataset.v) fv = b.dataset.v;
-          else if (b.dataset.s) fs = b.dataset.s;
-          else fo = b.dataset.o;
-          renderIG();
+          smoothSwap(() => {
+            grp.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+            if (b.dataset.v) fv = b.dataset.v;
+            else if (b.dataset.s) fs = b.dataset.s;
+            else fo = b.dataset.o;
+            savePrefs();
+            renderIG();
+          });
         });
       });
 
       $("ig-q").addEventListener("input", e => {
         fq = e.target.value.trim().toLowerCase();
         $("ig-q-clr").classList.toggle("show", fq.length > 0);
+        savePrefs();
         renderIG();
       });
 
@@ -1800,12 +4474,32 @@
         $("ig-q").value = "";
         $("ig-q-clr").classList.remove("show");
         $("ig-q").focus();
+        savePrefs();
         renderIG();
+      });
+
+      $("ig-mode").addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (!b || b.dataset.m === igMode) return;
+        smoothSwap(() => {
+          igMode = b.dataset.m;
+          $("ig-mode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+          savePrefs();
+          renderIG();
+        });
       });
 
       /* ================= X BOOKMARKS ================= */
       const X = $("gx");
-      let xv = "open", xo = "new", xq = "";
+      const XMain = $("x-main");
+      let xv = savedPrefs.xv, xo = savedPrefs.xo, xq = savedPrefs.xq, xt = savedPrefs.xt;
+      let xLayoutOverride = xt === "all" ? "auto" : (xLayoutByTopic[xt] || "auto");
+      let xMode = savedPrefs.xMode;
+      $("xgv").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === xv));
+      $("xgo").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.o === xo));
+      $("x-mode").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === xMode));
+      $("x-q").value = xq;
+      $("x-q-clr").classList.toggle("show", xq.length > 0);
 
       /* Lazy X media, avatar & full preview hydration via fxtwitter (cached in localStorage) */
       const X_CACHE_KEY = "x-thumb-cache-v2";
@@ -1923,10 +4617,22 @@
       }
 
       function patchXRowMeta(id, meta) {
-        const row = X.querySelector(`.x-row[data-n="${CSS.escape(String(id))}"]`);
+        const row = X.querySelector(`.x-item[data-n="${CSS.escape(String(id))}"]`);
         if (!row) return;
         const thumbCol = row.querySelector(".x-thumb-col");
         if (thumbCol) thumbCol.innerHTML = renderThumbMarkup(meta);
+        const cardMedia = row.querySelector(".x-card-media");
+        if (cardMedia) {
+          cardMedia.innerHTML = meta && meta.thumb
+            ? `<img loading="lazy" src="${esc(meta.thumb)}" alt="" referrerpolicy="no-referrer">${meta.isVideo ? '<span class="x-play" aria-label="Video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>' : ""}`
+            : "";
+        }
+        const shelfThumb = row.querySelector(".x-shelf-thumb");
+        if (shelfThumb) {
+          shelfThumb.innerHTML = meta && meta.thumb
+            ? `<img loading="lazy" src="${esc(meta.thumb)}" alt="" referrerpolicy="no-referrer">`
+            : "";
+        }
         if (meta.avatar) {
           const av = row.querySelector(".x-av");
           if (av && !av.querySelector("img")) {
@@ -2021,21 +4727,44 @@
         ).join("");
       }
 
-      const xOrder = a => [...a].sort((p, q) => {
-        const c = (p.posted || "").localeCompare(q.posted || "") || String(p.id).localeCompare(String(q.id));
-        return xo === "new" ? -c : c;
-      });
+      const xOrder = a => {
+        if (xo === "smart") {
+          const counts = new Map();
+          a.forEach(i => { const t = xTopicOf(i); counts.set(t, (counts.get(t) || 0) + 1); });
+          return [...a].sort((p, q) => {
+            const tp = xTopicOf(p), tq = xTopicOf(q);
+            if (tp !== tq) {
+              if (tp === "general") return 1;
+              if (tq === "general") return -1;
+              return (counts.get(tq) || 0) - (counts.get(tp) || 0) || tp.localeCompare(tq);
+            }
+            return -((p.posted || "").localeCompare(q.posted || "") || String(p.id).localeCompare(String(q.id)));
+          });
+        }
+        return [...a].sort((p, q) => {
+          const c = (p.posted || "").localeCompare(q.posted || "") || String(p.id).localeCompare(String(q.id));
+          return xo === "new" ? -c : c;
+        });
+      };
 
-      const xMatch = i => {
+      const xBaseMatch = i => {
         if (xv !== "all" && (xv === "done") !== !!i.checked) return false;
         if (xq) {
-          const hay = `${i.author || ""} ${i.summary || ""} ${i.posted || ""}`.toLowerCase();
+          const hay = `${i.author || ""} ${i.summary || ""} ${i.posted || ""} ${TOPIC_LABELS[xTopicOf(i)] || ""}`.toLowerCase();
           if (!hay.includes(xq)) return false;
         }
         return true;
       };
+      const xMatch = i => xBaseMatch(i) && (xt === "all" || xTopicOf(i) === xt);
 
-      function xRowHTML(i) {
+      function xAskBtnHTML(i) {
+        const key = "x:" + i.id;
+        return sentAskKeys.has(key)
+          ? `<button type="button" class="btn ask sent" data-st="sent" disabled>${ICONS.check}<span>Sent to Grok Bot</span></button>`
+          : `<button type="button" class="btn ask">${ICONS.ask}<span>Ask Grok Bot</span></button>`;
+      }
+
+      function xAuthorParts(i) {
         const a = parseAuthor(i.author);
         const meta = xMetaCache[i.id];
         const displayName = (meta && meta.name && a.n.startsWith("@")) ? meta.name : a.n;
@@ -2043,13 +4772,12 @@
         const avContent = meta && meta.avatar
           ? `<img loading="lazy" src="${esc(meta.avatar)}" alt="" referrerpolicy="no-referrer">`
           : esc(initial);
-        const key = "x:" + i.id;
-        const isSent = sentAskKeys.has(key);
-        const askBtn = isSent
-          ? `<button type="button" class="btn ask sent" data-st="sent" disabled>${ICONS.check}<span>Sent to Grok Bot</span></button>`
-          : `<button type="button" class="btn ask">${ICONS.ask}<span>Ask Grok Bot</span></button>`;
+        return { a, meta, displayName, avContent };
+      }
 
-        return `<article class="x-row ${i.checked ? "done" : ""}" data-n="${esc(i.id)}">
+      function xRowHTML(i) {
+        const { a, meta, displayName, avContent } = xAuthorParts(i);
+        return `<article class="x-item x-row ${i.checked ? "done" : ""}" data-n="${esc(i.id)}">
           <div class="x-check-col">
             <label class="ck" aria-label="Mark as done">
               <input type="checkbox" data-id="${esc(i.id)}" ${i.checked ? "checked" : ""}>
@@ -2062,13 +4790,14 @@
                 <span class="x-av" aria-hidden="true">${avContent}</span>
                 <span class="x-author-name" dir="auto" title="${esc(displayName)}">${esc(displayName)}</span>
                 ${a.h && a.h !== displayName ? `<span class="x-handle">${esc(a.h)}</span>` : ""}
+                ${!i.checked && laterKeys.has("x:" + i.id) ? `<span class="chip chip--later">${ICONS.clock}Later</span>` : ""}
               </div>
               <span class="x-date">${esc(fmtDate(i.posted))}</span>
             </div>
             <div class="x-summary" dir="auto">${esc(i.summary)}</div>
             <div class="x-actions">
               <button type="button" class="btn x-preview">${ICONS.eye}<span>Preview</span></button>
-              ${askBtn}
+              ${xAskBtnHTML(i)}
               ${i.link ? `<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener"><span>Open on X</span>${ICONS.ext}</a>` : ""}
             </div>
           </div>
@@ -2076,11 +4805,113 @@
         </article>`;
       }
 
+      function xBoardCardHTML(i) {
+        const { a, meta, displayName, avContent } = xAuthorParts(i);
+        const mediaInner = !meta
+          ? '<div style="width:100%;height:100%" class="x-thumb--sk"></div>'
+          : meta.thumb
+            ? `<img loading="lazy" src="${esc(meta.thumb)}" alt="" referrerpolicy="no-referrer">${meta.isVideo ? '<span class="x-play" aria-label="Video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>' : ""}`
+            : "";
+        return `<article class="x-item x-card ${i.checked ? "done" : ""}" data-n="${esc(i.id)}">
+          <div class="x-card-media">${mediaInner}</div>
+          <div class="x-card-body">
+            <div class="x-meta">
+              <div class="x-author">
+                <span class="x-av" aria-hidden="true">${avContent}</span>
+                <span class="x-author-name" dir="auto" title="${esc(displayName)}">${esc(displayName)}</span>
+              </div>
+              <span class="x-date">${esc(fmtDate(i.posted))}</span>
+            </div>
+            <div class="x-card-summary" dir="auto">${esc(i.summary)}</div>
+          </div>
+          <div class="x-card-foot">
+            <label class="ck">
+              <input type="checkbox" data-id="${esc(i.id)}" ${i.checked ? "checked" : ""}>
+              <span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+              <span>Done</span>
+            </label>
+            <div class="ig-acts">
+              ${xAskBtnHTML(i)}
+              ${i.link ? `<a class="btn btn--icon" href="${esc(i.link)}" target="_blank" rel="noopener" aria-label="Open on X" title="Open on X">${ICONS.ext}</a>` : ""}
+            </div>
+          </div>
+        </article>`;
+      }
+
+      function xShelfCardHTML(i) {
+        const { a, meta, displayName, avContent } = xAuthorParts(i);
+        const thumbInner = meta && meta.thumb
+          ? `<img loading="lazy" src="${esc(meta.thumb)}" alt="" referrerpolicy="no-referrer">`
+          : "";
+        return `<article class="x-item x-shelf-card ${i.checked ? "done" : ""}" data-n="${esc(i.id)}">
+          <div class="x-shelf-top">
+            <div class="x-author" style="min-width:0;flex:1">
+              <span class="x-av" aria-hidden="true">${avContent}</span>
+              <div style="min-width:0">
+                <div class="x-author-name" dir="auto" title="${esc(displayName)}">${esc(displayName)}</div>
+                <div class="x-date">${esc(a.h && a.h !== displayName ? a.h + " · " : "")}${esc(fmtDate(i.posted))}</div>
+              </div>
+            </div>
+            <div class="x-shelf-thumb">${thumbInner}</div>
+          </div>
+          <div class="x-card-summary" dir="auto" style="-webkit-line-clamp:3">${esc(i.summary)}</div>
+          <div class="x-shelf-foot">
+            <label class="ck">
+              <input type="checkbox" data-id="${esc(i.id)}" ${i.checked ? "checked" : ""}>
+              <span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+              <span>Done</span>
+            </label>
+            <div class="ig-acts">
+              ${xAskBtnHTML(i)}
+              ${i.link ? `<a class="btn btn--icon" href="${esc(i.link)}" target="_blank" rel="noopener" aria-label="Open on X" title="Open on X">${ICONS.ext}</a>` : ""}
+            </div>
+          </div>
+        </article>`;
+      }
+
       function renderX() {
         updateHeaderProgress();
-        const visible = xOrder(xItems.filter(xMatch));
+        const base = xItems.filter(xBaseMatch);
+        xTopicOrder = renderDeckRail({
+          el: $("x-topics"),
+          allItems: xItems,
+          filteredItems: base,
+          topicFn: xTopicOf,
+          thumbFn: i => (xMetaCache[i.id] && xMetaCache[i.id].thumb) || "",
+          activeTopic: xt,
+          showLayoutHint: true,
+          onPick: next => {
+            const curIdx = xTopicOrder.indexOf(xt);
+            const nextIdx = xTopicOrder.indexOf(next);
+            const dir = curIdx >= 0 && nextIdx >= 0 && curIdx !== nextIdx ? (nextIdx > curIdx ? "forward" : "back") : "";
+            smoothSwap(() => { xt = next; xLayoutOverride = next === "all" ? "auto" : (xLayoutByTopic[next] || "auto"); savePrefs(); renderX(); }, dir);
+          }
+        });
+
+        const visible = xOrder(xt === "all" ? base : base.filter(i => xTopicOf(i) === xt));
+        const defaultLayout = xt === "all" ? null : getTopicXLayout(xt);
+        const activeLayout = xt === "all"
+          ? "feed"
+          : (xLayoutOverride === "auto" ? defaultLayout : xLayoutOverride);
+
+        renderTopicBanner({
+          el: $("x-banner"),
+          topicId: xt,
+          count: visible.length,
+          layoutOverride: xLayoutOverride,
+          defaultLayout,
+          onLayoutChange: next => smoothSwap(() => { xLayoutOverride = next; if (xt !== "all") xLayoutByTopic[xt] = next; savePrefs(); renderX(); }),
+          onStep: d => stepTopic("x", d),
+          onClear: () => smoothSwap(() => { xt = "all"; xLayoutOverride = "auto"; savePrefs(); renderX(); }, "back")
+        });
+
+        const needsWide = (xt !== "all" && activeLayout !== "feed") || (xt === "all" && xMode === "grouped");
+        XMain.classList.toggle("work-main--wide", needsWide);
+        XMain.classList.toggle("work-main--narrow", !needsWide);
+
         if (!visible.length) {
-          const filtered = xq !== "" || xv === "done";
+          X.classList.remove("is-grouped");
+          const filtered = xq !== "" || xv === "done" || xt !== "all";
           X.classList.add("is-empty");
           X.innerHTML = `<div class="empty-state">
             <div class="empty-icon">${filtered ? ICONS.inbox : ICONS.checkCircle}</div>
@@ -2092,20 +4923,69 @@
           if (rb) rb.onclick = resetXFilters;
           return;
         }
+
         X.classList.remove("is-empty");
-        X.innerHTML = visible.map(xRowHTML).join("");
+        if (xt === "all" && xMode === "grouped") {
+          X.classList.add("is-grouped");
+          const groups = groupItems(
+            visible,
+            "topic",
+            i => xTopicOf(i),
+            (_i, k) => TOPIC_LABELS[k] || k
+          );
+          X.innerHTML = renderGroupsHTML(
+            "x",
+            groups,
+            gr => {
+              const lay = getTopicXLayout(gr.key);
+              return lay === "board" ? "x-board" : lay === "shelf" ? "x-shelf" : "group-list";
+            },
+            (it, gr) => {
+              const lay = getTopicXLayout(gr.key);
+              return (lay === "board" ? xBoardCardHTML : lay === "shelf" ? xShelfCardHTML : xRowHTML)(it);
+            },
+            gr => LAYOUT_LABELS[getTopicXLayout(gr.key)]
+          );
+        } else if (activeLayout === "board") {
+          X.classList.add("is-grouped");
+          X.innerHTML = `<div class="x-board">${visible.map(xBoardCardHTML).join("")}</div>`;
+        } else if (activeLayout === "shelf") {
+          X.classList.add("is-grouped");
+          X.innerHTML = `<div class="x-shelf">${visible.map(xShelfCardHTML).join("")}</div>`;
+        } else {
+          X.classList.remove("is-grouped");
+          X.innerHTML = visible.map(xRowHTML).join("");
+        }
+
         if (xObserver) {
-          X.querySelectorAll(".x-row").forEach(row => {
+          X.querySelectorAll(".x-item").forEach(row => {
             if (!xMetaCache[row.dataset.n]) xObserver.observe(row);
           });
+        }
+        staggerItems(X, ".x-item");
+      }
+
+      function stepTopic(which, delta) {
+        const dir = delta > 0 ? "forward" : "back";
+        if (which === "ig") {
+          if (igTopicOrder.length < 2) return;
+          const idx = Math.max(0, igTopicOrder.indexOf(ft));
+          const next = igTopicOrder[(idx + delta + igTopicOrder.length) % igTopicOrder.length];
+          smoothSwap(() => { ft = next; savePrefs(); renderIG(); }, dir);
+        } else {
+          if (xTopicOrder.length < 2) return;
+          const idx = Math.max(0, xTopicOrder.indexOf(xt));
+          const next = xTopicOrder[(idx + delta + xTopicOrder.length) % xTopicOrder.length];
+          smoothSwap(() => { xt = next; xLayoutOverride = next === "all" ? "auto" : (xLayoutByTopic[next] || "auto"); savePrefs(); renderX(); }, dir);
         }
       }
 
       function resetXFilters() {
-        xv = "open"; xq = "";
+        xv = "open"; xq = ""; xt = "all"; xLayoutOverride = "auto";
         $("x-q").value = "";
         $("x-q-clr").classList.remove("show");
         $("xgv").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === "open"));
+        savePrefs();
         renderX();
       }
 
@@ -2130,11 +5010,38 @@
         if (!id) return;
         const it = xItems.find(i => String(i.id) === String(id));
         if (!it) return;
-        it.checked = e.target.checked;
-        const row = e.target.closest(".x-row");
+        const prevChecked = !!it.checked;
+        const key = "x:" + id;
+        const prevLater = laterKeys.has(key);
+        const nextChecked = !!e.target.checked;
+        const nextLater = nextChecked ? false : prevLater;
+        it.checked = nextChecked;
+        if (nextChecked && prevLater) {
+          laterKeys.delete(key);
+          persistLaterKeys();
+        }
+        const historyEntry = {
+          tab: "x",
+          id: String(id),
+          prevChecked,
+          nextChecked,
+          prevLater,
+          nextLater,
+          desc: nextChecked ? "marked done" : "moved to Open"
+        };
+        pushGlobalUndo(historyEntry);
+
+        const row = e.target.closest(".x-item");
         if (row) row.classList.toggle("done", it.checked);
         updateHeaderProgress();
-        setTimeout(() => { if (!xMatch(it)) renderX(); }, 320);
+        if (!xMatch(it)) {
+          if (row && row.dataset.swiped === "1") {
+            renderX();
+          } else {
+            setTimeout(() => { if (row) row.classList.add("leaving"); }, 140);
+            setTimeout(() => { if (!xMatch(it)) renderX(); }, 390);
+          }
+        }
 
         const r = await fetch(SUPA_X + "?id=eq." + encodeURIComponent(id), {
           method: "PATCH",
@@ -2142,7 +5049,11 @@
           body: JSON.stringify({ checked: it.checked, updated_at: new Date().toISOString() })
         });
         if (!r.ok) {
-          it.checked = !it.checked;
+          it.checked = prevChecked;
+          if (prevLater) { laterKeys.add(key); persistLaterKeys(); }
+          const idx = globalUndoStack.lastIndexOf(historyEntry);
+          if (idx >= 0) globalUndoStack.splice(idx, 1);
+          syncUndoBtn();
           showToast("Couldn't save change — reverted");
           renderX();
         } else {
@@ -2151,7 +5062,7 @@
       });
 
       function openXModalFromRow(row) {
-        openGridModal(X, ".x-row", row, id => {
+        openGridModal(X, ".x-item", row, id => {
           const i = xItems.find(x => String(x.id) === id) || {};
           const a = parseAuthor(i.author);
           return {
@@ -2165,9 +5076,20 @@
       }
 
       X.addEventListener("click", e => {
+        const grpBtn = e.target.closest("button.group-hd");
+        if (grpBtn) {
+          const sec = grpBtn.closest(".group-sec");
+          if (!sec) return;
+          const gid = sec.dataset.gid;
+          const nowCol = sec.classList.toggle("collapsed");
+          grpBtn.setAttribute("aria-expanded", String(!nowCol));
+          if (nowCol) collapsedGroups.add(gid); else collapsedGroups.delete(gid);
+          savePrefs();
+          return;
+        }
         const askBtn = e.target.closest("button.ask");
         if (askBtn) {
-          const row = askBtn.closest(".x-row");
+          const row = askBtn.closest(".x-item");
           if (!row) return;
           const id = row.dataset.n;
           const i = xItems.find(x => String(x.id) === id) || {};
@@ -2182,12 +5104,12 @@
         }
         const prevBtn = e.target.closest("button.x-preview");
         if (prevBtn) {
-          const row = prevBtn.closest(".x-row");
+          const row = prevBtn.closest(".x-item");
           if (row) openXModalFromRow(row);
           return;
         }
         if (e.target.closest("label, a, input, button")) return;
-        const row = e.target.closest(".x-row");
+        const row = e.target.closest(".x-item");
         if (row) openXModalFromRow(row);
       });
 
@@ -2196,16 +5118,20 @@
         grp.addEventListener("click", e => {
           const b = e.target.closest("button");
           if (!b) return;
-          grp.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-          if (b.dataset.v) xv = b.dataset.v;
-          else xo = b.dataset.o;
-          renderX();
+          smoothSwap(() => {
+            grp.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+            if (b.dataset.v) xv = b.dataset.v;
+            else xo = b.dataset.o;
+            savePrefs();
+            renderX();
+          });
         });
       });
 
       $("x-q").addEventListener("input", e => {
         xq = e.target.value.trim().toLowerCase();
         $("x-q-clr").classList.toggle("show", xq.length > 0);
+        savePrefs();
         renderX();
       });
 
@@ -2214,7 +5140,19 @@
         $("x-q").value = "";
         $("x-q-clr").classList.remove("show");
         $("x-q").focus();
+        savePrefs();
         renderX();
+      });
+
+      $("x-mode").addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (!b || b.dataset.m === xMode) return;
+        smoothSwap(() => {
+          xMode = b.dataset.m;
+          $("x-mode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+          savePrefs();
+          renderX();
+        });
       });
 
       /* ================= EMBED MODAL ================= */
@@ -2361,6 +5299,10 @@
         if (!modalState || modalState.items.length < 2) return;
         modalState.i = (modalState.i + delta + modalState.items.length) % modalState.items.length;
         renderModal();
+        B.style.setProperty("--msx", (delta > 0 ? 18 : -18) + "px");
+        B.classList.remove("sliding");
+        void B.offsetWidth;
+        B.classList.add("sliding");
       }
 
       function closeModal() {
@@ -2432,12 +5374,23 @@
       /* ================= TAB ROUTING & INIT ================= */
       const gt = $("gt");
       function switchTab(t, push) {
-        activeTab = t === "x" ? "x" : "ig";
-        document.body.className = activeTab === "x" ? "tx" : "ti";
-        gt.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === activeTab));
-        document.title = activeTab === "x" ? "X Bookmarks · checklist" : "Zyad chat · checklist";
-        updateHeaderProgress();
-        if (push) history.replaceState(null, "", activeTab === "x" ? "#x" : "#instagram");
+        const next = t === "x" ? "x" : "ig";
+        const changed = next !== activeTab;
+        const dir = next === "x" ? "forward" : "back";
+        const apply = () => {
+          activeTab = next;
+          document.body.className = activeTab === "x" ? "tx" : "ti";
+          gt.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === activeTab));
+          document.title = activeTab === "x" ? "X Bookmarks · checklist" : "Zyad chat · checklist";
+          updateHeaderProgress();
+          savePrefs();
+          if (push) history.replaceState(null, "", activeTab === "x" ? "#x" : "#instagram");
+        };
+        if (changed && push) {
+          smoothSwap(apply, dir);
+        } else {
+          apply();
+        }
       }
 
       gt.addEventListener("click", e => {
@@ -2459,7 +5412,31 @@
       }
 
       addEventListener("keydown", e => {
-        if (modalState || isEditableTarget(e.target)) return;
+        if (isEditableTarget(e.target)) return;
+
+        // Native Cmd+Z / Ctrl+Z Undo and Cmd+Shift+Z / Ctrl+Shift+Z / Ctrl+Y Redo
+        const mod = (e.metaKey || e.ctrlKey) && !e.altKey;
+        if (mod && (e.code === "KeyZ" || e.key.toLowerCase() === "z")) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (swipeModeOpen) {
+            if (e.shiftKey) window.smRedoLast && window.smRedoLast();
+            else window.smUndoLast && window.smUndoLast();
+          } else {
+            if (e.shiftKey) performGlobalRedo();
+            else performGlobalUndo();
+          }
+          return;
+        }
+        if (mod && !IS_MAC && (e.code === "KeyY" || e.key.toLowerCase() === "y")) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (swipeModeOpen) window.smRedoLast && window.smRedoLast();
+          else performGlobalRedo();
+          return;
+        }
+
+        if (modalState || swipeModeOpen) return;
         if (e.code === "Space" && !e.metaKey && !e.ctrlKey && !e.altKey) {
           e.preventDefault();
           if (!spaceHeld) {
@@ -2470,15 +5447,25 @@
           }
           return;
         }
-        if (spaceHeld) {
+        if (!e.metaKey && !e.ctrlKey && !e.altKey) {
           if (e.key === "1" || e.code === "Digit1") {
             e.preventDefault();
-            spaceChordUsed = true;
+            if (spaceHeld) spaceChordUsed = true;
             switchTab("ig", true);
           } else if (e.key === "2" || e.code === "Digit2") {
             e.preventDefault();
-            spaceChordUsed = true;
+            if (spaceHeld) spaceChordUsed = true;
             switchTab("x", true);
+          } else if (e.key === "[") {
+            e.preventDefault();
+            stepTopic(activeTab, -1);
+          } else if (e.key === "]") {
+            e.preventDefault();
+            stepTopic(activeTab, 1);
+          } else if (e.key === "s" || e.key === "S" || e.code === "KeyS") {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            window.openSwipeMode && window.openSwipeMode();
           }
         }
       });
@@ -2488,7 +5475,7 @@
           const elapsed = Date.now() - spaceDownAt;
           spaceHeld = false;
           gt.classList.remove("chord-active");
-          if (!spaceChordUsed && elapsed < 260 && !modalState && !isEditableTarget(e.target)) {
+          if (!spaceChordUsed && elapsed < 260 && !modalState && !swipeModeOpen && !isEditableTarget(e.target)) {
             window.scrollBy({
               top: (e.shiftKey ? -1 : 1) * Math.round(window.innerHeight * 0.78),
               behavior: "smooth"
@@ -2501,6 +5488,1139 @@
         spaceHeld = false;
         gt.classList.remove("chord-active");
       });
+
+      /* ================= SWIPE ACTIONS (LEFT = DONE, RIGHT = ASK GROK BOT) ================= */
+      (() => {
+        const SWIPE_THRESHOLD = 72;
+        const MAX_SWIPE = 148;
+        const DRAG_START = 10;
+        const RING_C = 100.53;
+        const CARD_SEL = ".ig-card, .x-item";
+
+        let suppressClickUntil = 0;
+        let trayEl = null;
+        let settleTimer = null;
+
+        document.addEventListener("dragstart", e => {
+          if (e.target && e.target.closest && e.target.closest(".ig-card, .x-item, .sm-card")) {
+            e.preventDefault();
+          }
+        });
+
+        function ensureTray(card) {
+          const parent = card.parentElement;
+          if (!parent) return null;
+          if (!trayEl) {
+            trayEl = document.createElement("div");
+            trayEl.className = "swipe-tray";
+            trayEl.setAttribute("aria-hidden", "true");
+          }
+          if (trayEl.parentElement !== parent) parent.appendChild(trayEl);
+          trayEl.style.left = card.offsetLeft + "px";
+          trayEl.style.top = card.offsetTop + "px";
+          trayEl.style.width = card.offsetWidth + "px";
+          trayEl.style.height = card.offsetHeight + "px";
+          trayEl.style.borderRadius = getComputedStyle(card).borderRadius || "11px";
+          return trayEl;
+        }
+
+        function hideTray() {
+          if (trayEl) {
+            trayEl.className = "swipe-tray";
+            trayEl.dataset.k = "";
+            trayEl.dataset.armed = "";
+            if (trayEl.parentElement) trayEl.parentElement.removeChild(trayEl);
+          }
+        }
+
+        function rubberBand(dx) {
+          const sign = dx < 0 ? -1 : 1;
+          const abs = Math.abs(dx);
+          if (abs <= SWIPE_THRESHOLD) return dx;
+          const extra = abs - SWIPE_THRESHOLD;
+          const damped = SWIPE_THRESHOLD + (MAX_SWIPE - SWIPE_THRESHOLD) * (1 - Math.exp(-extra / 90));
+          return sign * Math.min(MAX_SWIPE, damped);
+        }
+
+        function updateSwipeVisual(card, dx, prevArmed) {
+          const tray = ensureTray(card);
+          if (!tray) return false;
+          const clamped = rubberBand(dx);
+          const isRow = card.classList.contains("x-row");
+          const isLeft = clamped < 0;
+          const progress = Math.min(1, Math.abs(clamped) / SWIPE_THRESHOLD);
+          const armed = Math.abs(clamped) >= SWIPE_THRESHOLD;
+          const tilt = isRow ? 0 : (clamped / MAX_SWIPE) * 1.6;
+          card.classList.remove("item-anim", "swipe-settling", "swipe-dismiss-left");
+          card.style.setProperty("--swipe-p", progress.toFixed(2));
+          card.style.transform = tilt
+            ? `translate3d(${clamped.toFixed(1)}px, 0, 0) rotate(${tilt.toFixed(2)}deg)`
+            : `translate3d(${clamped.toFixed(1)}px, 0, 0)`;
+
+          const isDone = card.classList.contains("done");
+          const askBtn = card.querySelector("button.ask");
+          const isSent = askBtn && askBtn.dataset.st === "sent";
+
+          tray.classList.add("show");
+          tray.classList.toggle("dir-left", isLeft);
+          tray.classList.toggle("dir-right", !isLeft);
+          tray.classList.toggle("armed", armed);
+          tray.classList.remove("collapsing");
+
+          const baseKey = `${isLeft ? "L" : "R"}:${isDone ? 1 : 0}:${isSent ? 1 : 0}`;
+          const labelText = isLeft
+            ? (armed ? (isDone ? "Release to Reopen" : "Release to Done") : (isDone ? "Mark Open" : "Mark Done"))
+            : (isSent ? "Sent to Grok Bot" : (armed ? "Release to Ask" : "Ask Grok Bot"));
+
+          if (tray.dataset.k !== baseKey) {
+            tray.dataset.k = baseKey;
+            tray.dataset.armed = armed ? "1" : "0";
+            const icon = isLeft ? ICONS.check : ICONS.ask;
+            tray.innerHTML = `<span class="swipe-pill">
+              <span class="swipe-badge">
+                <svg class="swipe-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/></svg>
+                <span class="swipe-ic">${icon}</span>
+              </span>
+              <span class="swipe-label">${labelText}</span>
+            </span>`;
+          } else if (tray.dataset.armed !== (armed ? "1" : "0")) {
+            tray.dataset.armed = armed ? "1" : "0";
+            const lbl = tray.querySelector(".swipe-label");
+            if (lbl && lbl.textContent !== labelText) {
+              lbl.textContent = labelText;
+              lbl.classList.remove("swap");
+              void lbl.offsetWidth;
+              lbl.classList.add("swap");
+            }
+          }
+
+          const pill = tray.firstElementChild;
+          if (pill && !armed) {
+            const parallax = (isLeft ? 1 : -1) * (1 - progress) * 14;
+            pill.style.opacity = (0.32 + progress * 0.68).toFixed(2);
+            pill.style.transform = `translate3d(${parallax.toFixed(1)}px, 0, 0) scale(${(0.86 + progress * 0.14).toFixed(3)})`;
+          }
+          const ring = tray.querySelector(".swipe-ring circle");
+          if (ring) {
+            ring.style.strokeDashoffset = (RING_C * (1 - progress)).toFixed(2);
+          }
+
+          if (armed && !prevArmed && navigator.vibrate) {
+            try { navigator.vibrate(10); } catch {}
+          }
+          return armed;
+        }
+
+        function triggerSwipeAction(card, dir) {
+          if (dir === "left") {
+            const prevChecked = card.classList.contains("done");
+            const inp = card.querySelector(".ck input[type=checkbox]");
+            if (inp) {
+              card.dataset.swiped = "1";
+              inp.checked = !inp.checked;
+              inp.dispatchEvent(new Event("change", { bubbles: true }));
+              showToast(prevChecked ? "Moved back to Open" : "Marked done", {
+                icon: ICONS.checkCircle,
+                actionLabel: `Undo (${UNDO_KEY_LABEL})`,
+                duration: 4500,
+                onAction: () => performGlobalUndo()
+              });
+            }
+          } else if (dir === "right") {
+            const askBtn = card.querySelector("button.ask");
+            if (askBtn) {
+              askBtn.classList.remove("ask-flash");
+              void askBtn.offsetWidth;
+              askBtn.classList.add("ask-flash");
+              if (askBtn.dataset.st === "sent") {
+                showToast("Already sent to Grok Bot", { icon: ICONS.checkCircle, duration: 2200 });
+              } else {
+                askBtn.click();
+              }
+            }
+          }
+        }
+
+        function willLeaveView(card) {
+          const isIG = card.classList.contains("ig-card");
+          const isDone = card.classList.contains("done");
+          return isIG
+            ? (fv === "open" && !isDone) || (fv === "done" && isDone)
+            : (xv === "open" && !isDone) || (xv === "done" && isDone);
+        }
+
+        function settleCard(card, dir, armed) {
+          clearTimeout(settleTimer);
+          card.classList.remove("swipe-active");
+          card.style.removeProperty("--swipe-p");
+          document.body.classList.remove("is-swiping");
+
+          if (armed && dir === "left" && willLeaveView(card)) {
+            const isRow = card.classList.contains("x-row");
+            card.classList.add("swipe-dismiss-left");
+            card.style.transform = isRow
+              ? "translate3d(-110%, 0, 0)"
+              : "translate3d(-112%, 0, 0) rotate(-2.4deg)";
+            card.style.opacity = "0";
+            if (trayEl) {
+              trayEl.classList.add("armed");
+              setTimeout(() => { if (trayEl) trayEl.classList.add("collapsing"); }, 110);
+            }
+            settleTimer = setTimeout(() => {
+              hideTray();
+              triggerSwipeAction(card, "left");
+            }, 240);
+            return;
+          }
+
+          card.classList.add("swipe-settling");
+          card.style.transform = "translate3d(0, 0, 0)";
+          if (armed) triggerSwipeAction(card, dir);
+          settleTimer = setTimeout(() => {
+            card.classList.remove("swipe-settling");
+            card.style.transform = "";
+            hideTray();
+          }, 380);
+        }
+
+        document.addEventListener("click", e => {
+          if (Date.now() < suppressClickUntil) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        }, true);
+
+        // 1. Touch & Mouse Pointer Drag Swipe (with velocity flick detection)
+        let drag = null;
+
+        document.addEventListener("pointerdown", e => {
+          if (modalState || swipeModeOpen) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          if (e.target.closest("a, button, input, label, video, textarea")) return;
+          const card = e.target.closest(CARD_SEL);
+          if (!card) return;
+          drag = {
+            card,
+            id: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            lastX: e.clientX,
+            lastT: performance.now(),
+            vx: 0,
+            dx: 0,
+            locked: null,
+            armed: false
+          };
+        });
+
+        document.addEventListener("pointermove", e => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const dx = e.clientX - drag.startX;
+          const dy = e.clientY - drag.startY;
+          if (!drag.locked) {
+            if (Math.abs(dx) < DRAG_START && Math.abs(dy) < DRAG_START) return;
+            if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+              drag.locked = "x";
+              drag.card.classList.remove("item-anim");
+              drag.card.classList.add("swipe-active");
+              document.body.classList.add("is-swiping");
+              try { drag.card.setPointerCapture(drag.id); } catch {}
+            } else {
+              drag = null;
+              return;
+            }
+          }
+          if (drag.locked === "x") {
+            e.preventDefault();
+            const now = performance.now();
+            const dt = Math.max(1, now - drag.lastT);
+            drag.vx = (e.clientX - drag.lastX) / dt;
+            drag.lastX = e.clientX;
+            drag.lastT = now;
+            drag.dx = dx;
+            drag.armed = updateSwipeVisual(drag.card, dx, drag.armed);
+          }
+        }, { passive: false });
+
+        function endDrag(e) {
+          if (!drag || e.pointerId !== drag.id) return;
+          const d = drag;
+          drag = null;
+          if (d.locked === "x") {
+            suppressClickUntil = Date.now() + 380;
+            try { d.card.releasePointerCapture(d.id); } catch {}
+            const isFlick = Math.abs(d.dx) >= 36 && Math.abs(d.vx) >= 0.55 && Math.sign(d.vx) === Math.sign(d.dx);
+            settleCard(d.card, d.dx < 0 ? "left" : "right", d.armed || isFlick);
+          }
+        }
+
+        document.addEventListener("pointerup", endDrag);
+        document.addEventListener("pointercancel", endDrag);
+
+        // 2. Trackpad Two-Finger Horizontal Swipe (macOS / precision touchpads)
+        let wheel = null;
+        let wheelTimer = null;
+        let wheelCooldownUntil = 0;
+
+        document.addEventListener("wheel", e => {
+          if (modalState || swipeModeOpen) return;
+          if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.25 || Math.abs(e.deltaX) < 2) return;
+          const card = e.target.closest(CARD_SEL);
+          if (!card) return;
+          e.preventDefault();
+          if (Date.now() < wheelCooldownUntil) return;
+
+          if (!wheel || wheel.card !== card) {
+            if (wheel) settleCard(wheel.card, wheel.dx < 0 ? "left" : "right", false);
+            wheel = { card, dx: 0, armed: false };
+            card.classList.remove("item-anim");
+            card.classList.add("swipe-active");
+          }
+
+          wheel.dx = Math.max(-240, Math.min(240, wheel.dx - e.deltaX * 1.05));
+          wheel.armed = updateSwipeVisual(wheel.card, wheel.dx, wheel.armed);
+
+          clearTimeout(wheelTimer);
+          wheelTimer = setTimeout(() => {
+            if (!wheel) return;
+            const w = wheel;
+            wheel = null;
+            if (w.armed) wheelCooldownUntil = Date.now() + 700;
+            settleCard(w.card, w.dx < 0 ? "left" : "right", w.armed);
+          }, 120);
+        }, { passive: false });
+      })();
+
+      /* ================= SWIPE DECK MODE (AVEC-STYLE ONE-BY-ONE TRIAGE, HOTKEY: S) ================= */
+      (() => {
+        const overlay = $("swipe-mode");
+        const stage = $("sm-stage");
+        const counterEl = $("sm-counter");
+        const tabsEl = $("sm-tabs");
+        const topicPill = $("sm-topic-pill");
+        const topicNameEl = $("sm-topic-name");
+        const topicClearBtn = $("sm-topic-clear");
+        const undoBtn = $("sm-undo");
+        const closeBtn = $("sm-close");
+        const dockEl = $("sm-dock");
+        const actLaterBtn = $("sm-act-later");
+        const actDoneBtn = $("sm-act-done");
+        const actAskBtn = $("sm-act-ask");
+        const actOpenLink = $("sm-act-open");
+        const cueLeft = $("sm-cue-left");
+        const cueRight = $("sm-cue-right");
+        const smToastEl = $("sm-toast");
+        const triggerBtn = $("swipe-mode-btn");
+
+        const COMMIT_PX = 108;
+        const FLICK_PX = 42;
+        const FLICK_VEL = 0.48;
+        const DRAG_DEADZONE = 9;
+
+        let smTab = "ig";
+        let smTopic = "all";
+        let smQueue = [];
+        let smReviewLater = false;
+        let smHistory = [];
+        let smRedo = [];
+        let smStats = { asked: 0, later: 0, done: 0 };
+        let smBusy = false;
+        let smLastFocus = null;
+        let smToastTimer = null;
+        let smWheelCooldown = 0;
+        let smDrag = null;
+        let smWheel = null;
+        let smWheelTimer = null;
+        let smSuppressClickUntil = 0;
+
+        function itemKey(tab, item) {
+          return tab === "ig" ? "ig:" + item.n : "x:" + item.id;
+        }
+
+        function itemUrl(tab, item) {
+          return tab === "ig" ? (item.url || "") : (item.link || "");
+        }
+
+        function buildQueue(tab, topic, reviewLater) {
+          if (tab === "ig") {
+            let list = igItems.filter(i => {
+              if (i.checked) return false;
+              if (fs !== "all" && i.sender !== fs) return false;
+              if (fq) {
+                const hay = `${i.creator || ""} ${i.note || ""} ${i.date || ""} #${i.n} ${TOPIC_LABELS[igTopicOf(i)] || ""}`.toLowerCase();
+                if (!hay.includes(fq)) return false;
+              }
+              if (topic !== "all" && igTopicOf(i) !== topic) return false;
+              return true;
+            });
+            list = igOrder(list);
+            if (reviewLater) {
+              return list.filter(i => laterKeys.has(itemKey("ig", i)));
+            }
+            const fresh = list.filter(i => !laterKeys.has(itemKey("ig", i)));
+            return fresh.length ? fresh : list;
+          } else {
+            let list = xItems.filter(i => {
+              if (i.checked) return false;
+              if (xq) {
+                const meta = xMetaCache[i.id];
+                const hay = `${i.author || ""} ${i.summary || ""} ${meta && meta.text || ""} ${i.posted || ""} ${TOPIC_LABELS[xTopicOf(i)] || ""}`.toLowerCase();
+                if (!hay.includes(xq)) return false;
+              }
+              if (topic !== "all" && xTopicOf(i) !== topic) return false;
+              return true;
+            });
+            list = xOrder(list);
+            if (reviewLater) {
+              return list.filter(i => laterKeys.has(itemKey("x", i)));
+            }
+            const fresh = list.filter(i => !laterKeys.has(itemKey("x", i)));
+            return fresh.length ? fresh : list;
+          }
+        }
+
+        function countDeferredInScope(tab, topic) {
+          if (tab === "ig") {
+            return igItems.filter(i => !i.checked && (topic === "all" || igTopicOf(i) === topic) && laterKeys.has(itemKey("ig", i))).length;
+          }
+          return xItems.filter(i => !i.checked && (topic === "all" || xTopicOf(i) === topic) && laterKeys.has(itemKey("x", i))).length;
+        }
+
+        function showSmToast(msg, { icon = ICONS.checkCircle, undoable = false } = {}) {
+          clearTimeout(smToastTimer);
+          smToastEl.classList.remove("show");
+          smToastEl.innerHTML = icon + "<span>" + esc(msg) + "</span>"
+            + (undoable ? '<button type="button" class="toast-btn">Undo</button>' : "");
+          if (undoable) {
+            const b = smToastEl.querySelector(".toast-btn");
+            if (b) b.addEventListener("click", () => {
+              smToastEl.classList.remove("show");
+              clearTimeout(smToastTimer);
+              undoLast();
+            }, { once: true });
+          }
+          void smToastEl.offsetWidth;
+          smToastEl.classList.add("show");
+          smToastTimer = setTimeout(() => smToastEl.classList.remove("show"), 3200);
+        }
+
+        function prewarmDeckX() {
+          if (smTab !== "x" || !smQueue.length) return;
+          smQueue.slice(0, 4).forEach((item, idx) => {
+            if (!xMetaCache[item.id]) {
+              fetchXMetaNow(item.id).then(meta => {
+                if (!swipeModeOpen || smTab !== "x" || !meta) return;
+                const cardEl = stage.querySelector(`.sm-card[data-k="${CSS.escape(itemKey("x", item))}"]`);
+                if (cardEl && !smDrag) {
+                  patchSmXCard(cardEl, item, meta);
+                }
+              });
+            }
+          });
+        }
+
+        function buildXBodyHTML(item, meta) {
+          const text = (meta && meta.text) || item.summary || "";
+          const photos = (meta && meta.photos) || [];
+          const video = meta && meta.video;
+          const quote = meta && meta.quote;
+          const stats = meta && meta.stats;
+
+          let mediaHtml = "";
+          if (video && video.url) {
+            mediaHtml = `<div class="sm-x-media"><video controls playsinline preload="metadata" ${video.poster ? `poster="${esc(video.poster)}"` : ""} src="${esc(video.url)}"></video></div>`;
+          } else if (photos.length) {
+            mediaHtml = `<div class="sm-x-media">${photos.map(u => `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">`).join("")}</div>`;
+          } else if (meta && meta.thumb) {
+            mediaHtml = `<div class="sm-x-media"><img src="${esc(meta.thumb)}" alt="" referrerpolicy="no-referrer"></div>`;
+          }
+
+          let quoteHtml = "";
+          if (quote && (quote.text || quote.thumb)) {
+            quoteHtml = `<div class="x-mp-quote">
+              <div class="x-mp-quote-hd"><strong>${esc(quote.name || quote.handle)}</strong>${quote.handle && quote.handle !== quote.name ? `<span>${esc(quote.handle)}</span>` : ""}</div>
+              ${quote.text ? `<div class="x-mp-quote-text" dir="auto">${esc(quote.text)}</div>` : ""}
+              ${quote.thumb ? `<div class="sm-x-media"><img src="${esc(quote.thumb)}" alt="" referrerpolicy="no-referrer"></div>` : ""}
+            </div>`;
+          }
+
+          let statsHtml = "";
+          if (stats && (stats.likes || stats.retweets || stats.replies || stats.views)) {
+            const parts = [];
+            if (stats.replies) parts.push(`<span><strong>${fmtCount(stats.replies)}</strong> replies</span>`);
+            if (stats.retweets) parts.push(`<span><strong>${fmtCount(stats.retweets)}</strong> reposts</span>`);
+            if (stats.likes) parts.push(`<span><strong>${fmtCount(stats.likes)}</strong> likes</span>`);
+            if (stats.views) parts.push(`<span><strong>${fmtCount(stats.views)}</strong> views</span>`);
+            statsHtml = `<div class="x-mp-stats">${parts.join("")}</div>`;
+          }
+
+          const showSummaryChip = meta && meta.text && item.summary && item.summary.trim() !== meta.text.trim();
+          return `
+            ${showSummaryChip ? `<div class="sm-x-summary-hint" dir="auto">${esc(item.summary)}</div>` : ""}
+            <div class="sm-x-text" dir="auto">${esc(text)}</div>
+            ${mediaHtml}
+            ${quoteHtml}
+            ${statsHtml}
+          `;
+        }
+
+        function patchSmXCard(cardEl, item, meta) {
+          const a = parseAuthor(item.author);
+          const displayName = (meta && meta.name && a.n.startsWith("@")) ? meta.name : a.n;
+          const titleEl = cardEl.querySelector(".sm-card-title");
+          if (titleEl) titleEl.textContent = displayName;
+          const avEl = cardEl.querySelector(".sm-card-av");
+          if (avEl && meta && meta.avatar) {
+            avEl.innerHTML = `<img src="${esc(meta.avatar)}" alt="" referrerpolicy="no-referrer">`;
+          }
+          const bd = cardEl.querySelector(".sm-card-bd");
+          if (bd) bd.innerHTML = buildXBodyHTML(item, meta);
+        }
+
+        function cardHTML(tab, item, roleClass) {
+          const key = itemKey(tab, item);
+          const isLater = laterKeys.has(key);
+          const isSent = sentAskKeys.has(key);
+          const washHTML = `<div class="sm-wash" aria-hidden="true">
+            <div class="sm-wash-ic"></div>
+            <div class="sm-wash-label"></div>
+            <div class="sm-wash-sub"></div>
+          </div>`;
+
+          if (tab === "ig") {
+            const topicLabel = TOPIC_LABELS[igTopicOf(item)] || "General";
+            const senderLabel = item.sender === "me" ? "Me" : "Zyad";
+            const reelId = igId(item.url);
+            return `<article class="sm-card ${roleClass}" data-k="${esc(key)}">
+              ${washHTML}
+              <div class="sm-card-hd">
+                <div class="sm-card-who">
+                  <span class="chip ${item.sender === "me" ? "chip--me" : "chip--zy"}">${senderLabel}</span>
+                  <div class="sm-card-names">
+                    <span class="sm-card-title" dir="auto">${esc(item.creator || "Instagram post")}</span>
+                    <span class="sm-card-sub"><span>#${item.n}</span>${item.date ? `<span>·</span><span>${esc(item.date)}</span>` : ""}</span>
+                  </div>
+                </div>
+                <div class="sm-card-tags">
+                  ${isSent ? `<span class="sm-tag" style="color:var(--ok);background:var(--ok-bg)">Sent</span>` : ""}
+                  ${isLater ? `<span class="chip chip--later">${ICONS.clock}Later</span>` : ""}
+                  <span class="sm-tag">${esc(topicLabel)}</span>
+                </div>
+              </div>
+              <div class="sm-card-bd">
+                ${item.image ? `<div class="sm-ig-media">
+                  <img src="${esc(item.image)}" alt="${esc(item.creator || "Instagram post")}">
+                  ${reelId ? `<button type="button" class="sm-reel-btn" data-reel="${esc(reelId)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Play Reel</span></button>` : ""}
+                </div>` : ""}
+                ${item.note ? `<div class="sm-note" dir="auto">${esc(item.note)}</div>` : ""}
+              </div>
+            </article>`;
+          } else {
+            const { a, meta, displayName, avContent } = xAuthorParts(item);
+            const topicLabel = TOPIC_LABELS[xTopicOf(item)] || "General";
+            return `<article class="sm-card ${roleClass}" data-k="${esc(key)}">
+              ${washHTML}
+              <div class="sm-card-hd">
+                <div class="sm-card-who">
+                  <span class="sm-card-av" aria-hidden="true">${avContent}</span>
+                  <div class="sm-card-names">
+                    <span class="sm-card-title" dir="auto">${esc(displayName)}</span>
+                    <span class="sm-card-sub">${a.h && a.h !== displayName ? `<span>${esc(a.h)}</span><span>·</span>` : ""}<span>${esc(fmtDate(item.posted))}</span></span>
+                  </div>
+                </div>
+                <div class="sm-card-tags">
+                  ${isSent ? `<span class="sm-tag" style="color:var(--ok);background:var(--ok-bg)">Sent</span>` : ""}
+                  ${isLater ? `<span class="chip chip--later">${ICONS.clock}Later</span>` : ""}
+                  <span class="sm-tag">${esc(topicLabel)}</span>
+                </div>
+              </div>
+              <div class="sm-card-bd">${buildXBodyHTML(item, meta)}</div>
+            </article>`;
+          }
+        }
+
+        function updateChrome() {
+          tabsEl.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === smTab));
+          if (smTopic !== "all") {
+            topicPill.hidden = false;
+            topicNameEl.textContent = TOPIC_LABELS[smTopic] || smTopic;
+          } else {
+            topicPill.hidden = true;
+          }
+          const prefix = smReviewLater ? "Do Later" : "Open";
+          counterEl.innerHTML = `${prefix} · <strong>${smQueue.length}</strong>`;
+          pulseEl(counterEl.querySelector("strong"));
+          undoBtn.disabled = smHistory.length === 0;
+
+          const hasCard = smQueue.length > 0;
+          dockEl.style.visibility = hasCard ? "visible" : "hidden";
+          cueLeft.style.visibility = hasCard ? "visible" : "hidden";
+          cueRight.style.visibility = hasCard ? "visible" : "hidden";
+          cueLeft.classList.remove("lit");
+          cueRight.classList.remove("lit");
+
+          if (hasCard) {
+            const top = smQueue[0];
+            const url = itemUrl(smTab, top);
+            const sent = sentAskKeys.has(itemKey(smTab, top));
+            actAskBtn.querySelector("span").textContent = sent ? "Ask Again" : "Ask Grok Bot";
+            if (url) {
+              actOpenLink.href = url;
+              actOpenLink.style.display = "";
+            } else {
+              actOpenLink.removeAttribute("href");
+              actOpenLink.style.display = "none";
+            }
+          }
+        }
+
+        function renderDeck(animateUndoFrom = "") {
+          updateChrome();
+          if (!smQueue.length) {
+            const deferredCount = countDeferredInScope(smTab, smTopic);
+            const otherTab = smTab === "ig" ? "x" : "ig";
+            const otherLabel = otherTab === "ig" ? "Instagram" : "X Bookmarks";
+            stage.innerHTML = `<div class="sm-empty">
+              <div class="sm-empty-ic">${ICONS.checkCircle}</div>
+              <h2>All caught up</h2>
+              <p>${smReviewLater ? "You've reviewed all deferred items in this view." : "You've triaged every item in this stack."}</p>
+              <div class="sm-stats">
+                <span class="sm-stat"><img class="grok-bot-ic" src="img/grok-bot.png" alt="" style="width:14px;height:14px">Sent to Grok Bot <strong>${smStats.asked}</strong></span>
+                <span class="sm-stat">Done <strong>${smStats.done}</strong></span>
+                <span class="sm-stat">Do Later <strong>${smStats.later}</strong></span>
+              </div>
+              <div class="sm-empty-acts">
+                ${deferredCount > 0 && !smReviewLater ? `<button type="button" class="btn" id="sm-review-later">${ICONS.clock}<span>Review Do Later (${deferredCount})</span></button>` : ""}
+                <button type="button" class="btn" id="sm-switch-other"><span>Switch to ${otherLabel}</span></button>
+                <button type="button" class="btn" id="sm-done-exit"><span>Back to List</span></button>
+              </div>
+            </div>`;
+            const revBtn = $("sm-review-later");
+            if (revBtn) revBtn.addEventListener("click", () => {
+              smReviewLater = true;
+              smQueue = buildQueue(smTab, smTopic, true);
+              renderDeck();
+            });
+            const swBtn = $("sm-switch-other");
+            if (swBtn) swBtn.addEventListener("click", () => setSmTab(otherTab));
+            const exBtn = $("sm-done-exit");
+            if (exBtn) exBtn.addEventListener("click", closeSwipeMode);
+            return;
+          }
+
+          const cards = [];
+          if (smQueue[2]) cards.push(cardHTML(smTab, smQueue[2], "is-third"));
+          if (smQueue[1]) cards.push(cardHTML(smTab, smQueue[1], "is-next"));
+          cards.push(cardHTML(smTab, smQueue[0], "is-top"));
+          stage.innerHTML = cards.join("");
+
+          if (animateUndoFrom) {
+            const topEl = stage.querySelector(".sm-card.is-top");
+            if (topEl) {
+              topEl.style.transition = "none";
+              topEl.style.opacity = "0";
+              topEl.style.transform = animateUndoFrom === "right"
+                ? "translate3d(95%, 16px, 0) rotate(12deg)"
+                : animateUndoFrom === "left"
+                  ? "translate3d(-95%, 16px, 0) rotate(-12deg)"
+                  : "translate3d(0, -75%, 0) scale(0.95)";
+              void topEl.offsetWidth;
+              topEl.style.transition = "";
+              topEl.style.opacity = "";
+              topEl.style.transform = "";
+            }
+          }
+
+          prewarmDeckX();
+        }
+
+        function paintWash(topEl, dir, progress, armed, tracking) {
+          const wash = topEl && topEl.querySelector(".sm-wash");
+          if (!wash) return;
+          if (!dir || progress <= 0.02) {
+            wash.style.opacity = "0";
+            wash.classList.remove("dir-left", "dir-right", "dir-done", "armed", "tracking");
+            cueLeft.classList.remove("lit");
+            cueRight.classList.remove("lit");
+            return;
+          }
+          wash.classList.toggle("tracking", !!tracking);
+          wash.classList.toggle("dir-right", dir === "right");
+          wash.classList.toggle("dir-left", dir === "left");
+          wash.classList.toggle("dir-done", dir === "done");
+          wash.classList.toggle("armed", !!armed);
+          wash.style.opacity = Math.min(0.95, Math.pow(progress, 0.85) * 0.95).toFixed(3);
+
+          const washKey = `${dir}:${armed ? 1 : 0}`;
+          if (wash.dataset.wk !== washKey) {
+            wash.dataset.wk = washKey;
+            const ic = wash.querySelector(".sm-wash-ic");
+            const lb = wash.querySelector(".sm-wash-label");
+            const sb = wash.querySelector(".sm-wash-sub");
+            if (dir === "right") {
+              ic.innerHTML = ICONS.ask;
+              lb.textContent = "Ask Grok Bot";
+              sb.textContent = armed ? "Release to send" : "Keep sliding right";
+            } else if (dir === "left") {
+              ic.innerHTML = ICONS.clock;
+              lb.textContent = "Do Later";
+              sb.textContent = armed ? "Release to save for later" : "Keep sliding left";
+            } else {
+              ic.innerHTML = ICONS.check;
+              lb.textContent = "Done";
+              sb.textContent = "Marked complete";
+            }
+          }
+
+          cueLeft.classList.toggle("lit", dir === "left" && progress > 0.2);
+          cueRight.classList.toggle("lit", dir === "right" && progress > 0.2);
+        }
+
+        function updateStackFollow(dx, dy, tracking) {
+          const topEl = stage.querySelector(".sm-card.is-top");
+          const nextEl = stage.querySelector(".sm-card.is-next");
+          if (!topEl) return { dir: null, armed: false };
+
+          const rot = Math.max(-15, Math.min(15, dx / 22));
+          const liftY = Math.max(-28, Math.min(28, (dy || 0) * 0.14));
+          topEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${liftY.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+
+          const absX = Math.abs(dx);
+          const progress = Math.min(1, absX / COMMIT_PX);
+          const dir = dx > 8 ? "right" : dx < -8 ? "left" : null;
+          const armed = absX >= COMMIT_PX;
+
+          paintWash(topEl, dir, progress, armed, tracking);
+
+          if (nextEl) {
+            nextEl.classList.toggle("tracking", !!tracking);
+            const s = 0.955 + progress * 0.045;
+            const ty = 14 * (1 - progress);
+            const op = 0.72 + progress * 0.28;
+            nextEl.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+            nextEl.style.opacity = op.toFixed(3);
+          }
+
+          return { dir, armed };
+        }
+
+        function resetStackPosition() {
+          const topEl = stage.querySelector(".sm-card.is-top");
+          const nextEl = stage.querySelector(".sm-card.is-next");
+          if (topEl) {
+            topEl.classList.remove("dragging");
+            topEl.style.transform = "";
+            paintWash(topEl, null, 0, false, false);
+          }
+          if (nextEl) {
+            nextEl.classList.remove("tracking");
+            nextEl.style.transform = "";
+            nextEl.style.opacity = "";
+          }
+        }
+
+        async function sendAskBackground(tab, item) {
+          const key = itemKey(tab, item);
+          const payload = tab === "ig"
+            ? { platform: "instagram", id: String(item.n), author: item.creator ?? "", summary: item.note ?? "", url: item.url ?? "" }
+            : { platform: "x", id: String(item.id), author: item.author ?? "", summary: item.summary ?? "", url: item.link ?? "" };
+          sentAskKeys.add(key);
+          try {
+            const r = await fetch("/api/ask", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (!r.ok) throw new Error("fail");
+          } catch {
+            sentAskKeys.delete(key);
+            showSmToast("Couldn't reach Grok Bot API", { icon: ICONS.alert });
+          }
+          if (tab === "ig") renderIG(); else renderX();
+        }
+
+        async function setItemChecked(tab, item, checked) {
+          item.checked = checked;
+          if (checked) {
+            laterKeys.delete(itemKey(tab, item));
+            persistLaterKeys();
+          }
+          updateHeaderProgress();
+          if (tab === "ig") renderIG(); else renderX();
+
+          const url = tab === "ig"
+            ? SUPA_IG + "?n=eq." + encodeURIComponent(item.n)
+            : SUPA_X + "?id=eq." + encodeURIComponent(item.id);
+          try {
+            const r = await fetch(url, {
+              method: "PATCH",
+              headers: { ...HEADERS, Prefer: "return=minimal" },
+              body: JSON.stringify({ checked, updated_at: new Date().toISOString() })
+            });
+            if (!r.ok) throw new Error("fail");
+            if (tab === "ig") loadIG.sig = null; else loadX.sig = null;
+          } catch {
+            item.checked = !checked;
+            updateHeaderProgress();
+            if (tab === "ig") renderIG(); else renderX();
+            showSmToast("Couldn't save change — reverted", { icon: ICONS.alert });
+          }
+        }
+
+        function commitTop(action, { fromRedo = false } = {}) {
+          if (smBusy || !smQueue.length) return;
+          const topEl = stage.querySelector(".sm-card.is-top");
+          const nextEl = stage.querySelector(".sm-card.is-next");
+          const item = smQueue[0];
+          const key = itemKey(smTab, item);
+          smBusy = true;
+
+          if (topEl) {
+            topEl.classList.remove("dragging");
+            paintWash(topEl, action, 1, true, false);
+            topEl.classList.add(action === "right" ? "flying-right" : action === "left" ? "flying-left" : "flying-done");
+          }
+          if (nextEl) {
+            nextEl.classList.remove("tracking");
+            nextEl.style.transform = "translate3d(0, 0, 0) scale(1)";
+            nextEl.style.opacity = "1";
+          }
+          if (navigator.vibrate) {
+            try { navigator.vibrate(10); } catch {}
+          }
+
+          const wasLater = laterKeys.has(key);
+          const wasChecked = !!item.checked;
+
+          setTimeout(() => {
+            smQueue.shift();
+            const smEntry = { tab: smTab, item, action, wasLater, wasChecked, globalEntry: null };
+            smHistory.push(smEntry);
+            if (!fromRedo) smRedo.length = 0;
+
+            if (action === "right") {
+              smStats.asked++;
+              laterKeys.delete(key);
+              persistLaterKeys();
+              sendAskBackground(smTab, item);
+              showSmToast("Sent to Grok Bot", { icon: ICONS.ask, undoable: true });
+            } else if (action === "left") {
+              smStats.later++;
+              laterKeys.add(key);
+              persistLaterKeys();
+              smEntry.globalEntry = {
+                tab: smTab,
+                id: String(smTab === "ig" ? item.n : item.id),
+                prevChecked: wasChecked,
+                nextChecked: wasChecked,
+                prevLater: wasLater,
+                nextLater: true,
+                desc: "saved for later"
+              };
+              pushGlobalUndo(smEntry.globalEntry);
+              if (smTab === "ig") renderIG(); else renderX();
+              showSmToast("Saved for later", { icon: ICONS.clock, undoable: true });
+            } else if (action === "done") {
+              smStats.done++;
+              smEntry.globalEntry = {
+                tab: smTab,
+                id: String(smTab === "ig" ? item.n : item.id),
+                prevChecked: wasChecked,
+                nextChecked: true,
+                prevLater: wasLater,
+                nextLater: false,
+                desc: "marked done"
+              };
+              pushGlobalUndo(smEntry.globalEntry);
+              setItemChecked(smTab, item, true);
+              showSmToast("Marked done", { icon: ICONS.checkCircle, undoable: true });
+            }
+
+            smBusy = false;
+            renderDeck();
+          }, prefersReducedMotion() ? 40 : 250);
+        }
+
+        function undoLast() {
+          if (smBusy || !smHistory.length) return;
+          const entry = smHistory.pop();
+          smRedo.push(entry);
+          const key = itemKey(entry.tab, entry.item);
+
+          if (entry.globalEntry) {
+            const idx = globalUndoStack.lastIndexOf(entry.globalEntry);
+            if (idx >= 0) globalUndoStack.splice(idx, 1);
+            syncUndoBtn();
+          }
+
+          if (entry.action === "done") {
+            smStats.done = Math.max(0, smStats.done - 1);
+            setItemChecked(entry.tab, entry.item, entry.wasChecked);
+          } else if (entry.action === "left") {
+            smStats.later = Math.max(0, smStats.later - 1);
+            if (!entry.wasLater) {
+              laterKeys.delete(key);
+              persistLaterKeys();
+            }
+            if (entry.tab === "ig") renderIG(); else renderX();
+          } else if (entry.action === "right") {
+            smStats.asked = Math.max(0, smStats.asked - 1);
+            if (entry.wasLater) {
+              laterKeys.add(key);
+              persistLaterKeys();
+            }
+          }
+
+          if (entry.tab !== smTab) {
+            smTab = entry.tab;
+            smTopic = smTab === "ig" ? ft : xt;
+            smQueue = buildQueue(smTab, smTopic, smReviewLater).filter(i => itemKey(smTab, i) !== key);
+          }
+          smQueue.unshift(entry.item);
+          renderDeck(entry.action);
+          showSmToast("Restored card", { icon: ICONS.checkCircle });
+        }
+
+        function redoLast() {
+          if (smBusy || !smRedo.length) return;
+          const entry = smRedo.pop();
+          if (!smQueue.length || itemKey(smTab, smQueue[0]) !== itemKey(entry.tab, entry.item)) return;
+          commitTop(entry.action, { fromRedo: true });
+        }
+
+        function setSmTab(nextTab) {
+          if (nextTab === smTab && smQueue.length) return;
+          smTab = nextTab;
+          smTopic = smTab === "ig" ? ft : xt;
+          smReviewLater = false;
+          smQueue = buildQueue(smTab, smTopic, false);
+          renderDeck();
+        }
+
+        function openSwipeMode() {
+          if (swipeModeOpen) return;
+          if (modalState) closeModal();
+          smLastFocus = document.activeElement;
+          swipeModeOpen = true;
+          smTab = activeTab;
+          smTopic = smTab === "ig" ? ft : xt;
+          smReviewLater = false;
+          smHistory = [];
+          smRedo = [];
+          smStats = { asked: 0, later: 0, done: 0 };
+          smQueue = buildQueue(smTab, smTopic, false);
+
+          overlay.hidden = false;
+          document.body.style.overflow = "hidden";
+          renderDeck();
+          requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add("open")));
+        }
+
+        function closeSwipeMode() {
+          if (!swipeModeOpen) return;
+          swipeModeOpen = false;
+          smDrag = null;
+          smWheel = null;
+          clearTimeout(smWheelTimer);
+          clearTimeout(smToastTimer);
+          smToastEl.classList.remove("show");
+          overlay.classList.remove("open");
+          document.body.style.overflow = "";
+          setTimeout(() => {
+            if (!swipeModeOpen) {
+              overlay.hidden = true;
+              stage.innerHTML = "";
+            }
+          }, 230);
+          if (smTab !== activeTab) switchTab(smTab, true);
+          if (smLastFocus && typeof smLastFocus.focus === "function") smLastFocus.focus();
+        }
+
+        window.openSwipeMode = openSwipeMode;
+        window.closeSwipeMode = closeSwipeMode;
+        window.smUndoLast = undoLast;
+        window.smRedoLast = redoLast;
+
+        // Topbar button & overlay controls
+        triggerBtn.addEventListener("click", openSwipeMode);
+        closeBtn.addEventListener("click", closeSwipeMode);
+        undoBtn.addEventListener("click", undoLast);
+        actLaterBtn.addEventListener("click", () => commitTop("left"));
+        actDoneBtn.addEventListener("click", () => commitTop("done"));
+        actAskBtn.addEventListener("click", () => commitTop("right"));
+
+        tabsEl.addEventListener("click", e => {
+          const b = e.target.closest("button[data-t]");
+          if (b) setSmTab(b.dataset.t);
+        });
+
+        topicClearBtn.addEventListener("click", () => {
+          smTopic = "all";
+          smReviewLater = false;
+          smQueue = buildQueue(smTab, "all", false);
+          renderDeck();
+        });
+
+        // Inline Instagram Reel embed play button inside Swipe Mode card
+        stage.addEventListener("click", e => {
+          if (Date.now() < smSuppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          const reelBtn = e.target.closest("button.sm-reel-btn");
+          if (reelBtn) {
+            const rid = reelBtn.dataset.reel;
+            const mediaBox = reelBtn.closest(".sm-ig-media");
+            if (rid && mediaBox) {
+              mediaBox.innerHTML = `<iframe src="https://www.instagram.com/p/${rid}/embed/" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+            }
+          }
+        });
+
+        // Pointer (Mouse + Touch) Drag on Top Card
+        stage.addEventListener("pointerdown", e => {
+          if (!swipeModeOpen || smBusy) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          if (e.target.closest("a, button, video, iframe")) return;
+          const topEl = e.target.closest(".sm-card.is-top");
+          if (!topEl) return;
+          smDrag = {
+            el: topEl,
+            id: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            lastX: e.clientX,
+            lastT: performance.now(),
+            vx: 0,
+            dx: 0,
+            dy: 0,
+            locked: null,
+            armed: false
+          };
+        });
+
+        addEventListener("pointermove", e => {
+          if (!smDrag || e.pointerId !== smDrag.id) return;
+          const dx = e.clientX - smDrag.startX;
+          const dy = e.clientY - smDrag.startY;
+          if (!smDrag.locked) {
+            if (Math.abs(dx) < DRAG_DEADZONE && Math.abs(dy) < DRAG_DEADZONE) return;
+            if (Math.abs(dx) > Math.abs(dy) * 1.1) {
+              smDrag.locked = "x";
+              smDrag.el.classList.add("dragging");
+              document.body.classList.add("is-swiping");
+              try { smDrag.el.setPointerCapture(smDrag.id); } catch {}
+            } else {
+              smDrag = null;
+              return;
+            }
+          }
+          if (smDrag.locked === "x") {
+            e.preventDefault();
+            const now = performance.now();
+            const dt = Math.max(1, now - smDrag.lastT);
+            smDrag.vx = (e.clientX - smDrag.lastX) / dt;
+            smDrag.lastX = e.clientX;
+            smDrag.lastT = now;
+            smDrag.dx = dx;
+            smDrag.dy = dy;
+            const prevArmed = smDrag.armed;
+            const res = updateStackFollow(dx, dy, true);
+            smDrag.armed = res.armed;
+            if (smDrag.armed && !prevArmed && navigator.vibrate) {
+              try { navigator.vibrate(10); } catch {}
+            }
+          }
+        }, { passive: false });
+
+        function endSmDrag(e) {
+          if (!smDrag || e.pointerId !== smDrag.id) return;
+          const d = smDrag;
+          smDrag = null;
+          document.body.classList.remove("is-swiping");
+          if (d.locked === "x") {
+            smSuppressClickUntil = Date.now() + 300;
+            try { d.el.releasePointerCapture(d.id); } catch {}
+            const isFlick = Math.abs(d.dx) >= FLICK_PX && Math.abs(d.vx) >= FLICK_VEL && Math.sign(d.vx) === Math.sign(d.dx);
+            if (d.armed || isFlick) {
+              commitTop(d.dx > 0 ? "right" : "left");
+            } else {
+              resetStackPosition();
+            }
+          }
+        }
+
+        addEventListener("pointerup", endSmDrag);
+        addEventListener("pointercancel", endSmDrag);
+
+        // Two-Finger Horizontal Trackpad Swipe inside Swipe Mode
+        overlay.addEventListener("wheel", e => {
+          if (!swipeModeOpen || smBusy || !smQueue.length) return;
+          if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.2 || Math.abs(e.deltaX) < 2) return;
+          e.preventDefault();
+          if (Date.now() < smWheelCooldown) return;
+
+          const topEl = stage.querySelector(".sm-card.is-top");
+          if (!topEl) return;
+          if (!smWheel) {
+            smWheel = { dx: 0, armed: false };
+            topEl.classList.add("dragging");
+          }
+          smWheel.dx = Math.max(-220, Math.min(220, smWheel.dx - e.deltaX * 1.15));
+          const res = updateStackFollow(smWheel.dx, 0, true);
+          smWheel.armed = res.armed;
+
+          clearTimeout(smWheelTimer);
+          smWheelTimer = setTimeout(() => {
+            if (!smWheel) return;
+            const w = smWheel;
+            smWheel = null;
+            if (w.armed) {
+              smWheelCooldown = Date.now() + 650;
+              commitTop(w.dx > 0 ? "right" : "left");
+            } else {
+              resetStackPosition();
+            }
+          }, 115);
+        }, { passive: false });
+
+        // Keyboard Triage inside Swipe Mode
+        addEventListener("keydown", e => {
+          if (!swipeModeOpen || e.defaultPrevented || isEditableTarget(e.target)) return;
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          if (e.key === "Escape" || e.key === "s" || e.key === "S" || e.code === "KeyS") {
+            e.preventDefault();
+            closeSwipeMode();
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            commitTop("right");
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            commitTop("left");
+          } else if (e.key === "d" || e.key === "D" || e.code === "KeyD" || e.key === "ArrowDown") {
+            e.preventDefault();
+            commitTop("done");
+          } else if (e.key === "z" || e.key === "Z" || e.code === "KeyZ" || e.key === "Backspace") {
+            e.preventDefault();
+            undoLast();
+          } else if (e.key === "o" || e.key === "O" || e.code === "KeyO") {
+            if (smQueue.length) {
+              const url = itemUrl(smTab, smQueue[0]);
+              if (url) {
+                e.preventDefault();
+                window.open(url, "_blank", "noopener");
+              }
+            }
+          } else if (e.key === "1" || e.code === "Digit1") {
+            e.preventDefault();
+            setSmTab("ig");
+          } else if (e.key === "2" || e.code === "Digit2") {
+            e.preventDefault();
+            setSmTab("x");
+          }
+        });
+      })();
 
       const cachedIG = readCache(IG_LIST_CACHE);
       if (cachedIG && cachedIG.length) {
@@ -2521,7 +6641,10 @@
         xSkeletons();
       }
 
-      switchTab(location.hash === "#x" ? "x" : "ig", false);
+      const initialTab = location.hash === "#x" ? "x"
+        : location.hash === "#instagram" ? "ig"
+        : savedPrefs.tab;
+      switchTab(initialTab, false);
 
       loadIG(true);
       loadX(true);

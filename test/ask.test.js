@@ -25,6 +25,33 @@ test('validate accepts x status ids and instagram row numbers', () => {
   assert.equal(ig.error, undefined);
   assert.equal(ig.payload.id, '32');
   assert.equal(ig.payload.platform, 'instagram');
+  assert.deepEqual(ig.payload.session, {
+    driver: 't3-code-mcp',
+    model: 'gemini-4-neon',
+    effort: 'medium',
+  });
+  assert.match(ig.payload.instructions, /T3 Code MCP/);
+  assert.match(ig.payload.instructions, /Gemini 4 Neon on medium effort/);
+  assert.match(ig.payload.instructions, /https:\/\/www\.instagram\.com\/p\/abc\//);
+});
+
+test('validate allows custom instructions and session overrides', () => {
+  const r = validate({
+    platform: 'x',
+    id: '99',
+    author: '@dev',
+    summary: 'cool tool',
+    url: 'https://x.com/dev/status/99',
+    session: { effort: 'high' },
+    instructions: 'Custom prompt',
+  });
+  assert.equal(r.error, undefined);
+  assert.deepEqual(r.payload.session, {
+    driver: 't3-code-mcp',
+    model: 'gemini-4-neon',
+    effort: 'high',
+  });
+  assert.equal(r.payload.instructions, 'Custom prompt');
 });
 
 test('validate rejects bad platform and ids with 400', () => {

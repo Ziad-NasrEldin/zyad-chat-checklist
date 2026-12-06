@@ -1,246 +1,2533 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zyad chat · checklist</title>
-<style>
-:root{--bg:#07080c;--card:rgba(24,27,36,.72);--line:rgba(255,255,255,.08);--mut:#8b93a3;--fg:#f2f4f8;--me:#8b6cff;--zy:#ff7a45;--ok:#2ee59d;--e:cubic-bezier(.22,1,.36,1)}
-*{box-sizing:border-box}html,body{margin:0}body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;overflow-x:hidden}
-.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.bgfx b{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.28;animation:drift 26s ease-in-out infinite alternate}
-.bgfx b:nth-child(1){background:var(--me);top:-20vmax;left:-15vmax}
-.bgfx b:nth-child(2){background:var(--zy);bottom:-25vmax;right:-15vmax;animation-duration:32s;animation-delay:-8s}
-.bgfx b:nth-child(3){background:#1fb6ff;top:30%;left:40%;width:35vmax;height:35vmax;opacity:.14;animation-duration:38s}
-.bgfx:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px}
-@keyframes drift{to{transform:translate(12vmax,8vmax) scale(1.15)}}
-header{position:sticky;top:0;z-index:5;background:rgba(7,8,12,.6);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);padding:18px 24px 14px;border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1500px;margin:auto}
-h1{margin:0;font-size:24px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#c9bfff 50%,#ffc2a8);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--mut);font-size:13px;margin-top:3px}
-.stat{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}.stat #num{font-size:28px;font-weight:700}.stat span{color:var(--mut);font-size:13px}
-.wrap{max-width:1500px;margin:auto}
-.bar{height:10px;background:rgba(255,255,255,.06);border-radius:9px;margin:12px 0 12px;overflow:hidden;position:relative}
-.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--me),#d36bff,var(--zy));background-size:200% 100%;transition:width .9s var(--e);animation:sheen 4s linear infinite;box-shadow:0 0 18px rgba(170,110,255,.6)}
-@keyframes sheen{to{background-position:-200% 0}}
-.f{display:flex;gap:8px;flex-wrap:wrap}.grp{display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);position:relative}
-.f button{position:relative;z-index:1;border:0;background:none;color:var(--mut);padding:7px 14px;border-radius:99px;font:600 13px inherit;font-family:inherit;cursor:pointer;transition:color .3s}
-.f button.on{color:#0b0b0f}.pill{position:absolute;z-index:0;top:4px;bottom:4px;border-radius:99px;background:#fff;transition:all .45s var(--e)}
-main{display:grid;grid-auto-flow:row;align-content:start;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;padding:24px;max-width:1500px;margin:auto}
-@media(max-width:1280px){main{grid-template-columns:repeat(4,1fr)}}@media(max-width:1000px){main{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:720px){main{grid-template-columns:repeat(2,1fr);gap:12px;padding:14px}header{padding:14px}}@media(max-width:440px){main{grid-template-columns:1fr}}
-#g>*{grid-column:auto!important;grid-row:auto!important}
-.c{--rx:0deg;--ry:0deg;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;backdrop-filter:blur(10px);
-transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty,0));transition:transform .35s var(--e),box-shadow .35s var(--e),border-color .35s,opacity .5s,filter .5s;will-change:transform;position:relative}
-.c:hover{--ty:-6px;box-shadow:0 22px 50px -18px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.12);border-color:rgba(255,255,255,.16)}
-.c:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.10),transparent 45%);opacity:0;transition:opacity .3s}.c:hover:before{opacity:1}
-.c.in{animation:rise .7s var(--e) both;animation-delay:calc(var(--i)*45ms)}
-@keyframes rise{from{opacity:0;transform:perspective(900px) translateY(28px) scale(.96);filter:blur(6px)}}
-.c.done{opacity:.5;filter:saturate(.3)}.c.done .t{text-decoration:line-through;text-decoration-color:var(--ok)}
-.im{background:#05060a;aspect-ratio:4/5;overflow:hidden;position:relative}.im img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .6s var(--e)}.c:hover .im img{transform:scale(1.05)}
-.im:after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(transparent,rgba(10,11,16,.9))}
-.badge{position:absolute;top:10px;left:10px;z-index:1;padding:3px 10px;border-radius:99px;font-weight:700;font-size:11px;color:#fff;backdrop-filter:blur(8px)}.me{background:rgba(139,108,255,.85)}.zy{background:rgba(255,122,69,.85)}
-.num{position:absolute;top:10px;right:10px;z-index:1;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:99px}
-.b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
-.d{font-size:12px;color:var(--mut)}.t{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.note{font-size:13px;color:#c5cad4;line-height:1.35}
-.ft{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;gap:6px}
-.ft a{color:var(--fg);font-size:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);padding:7px 10px;border-radius:10px;transition:background .25s,transform .25s;white-space:nowrap}.ft a:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
-.ft .acts{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
-.ask{color:var(--fg);font-size:12px;font-weight:600;font-family:inherit;border:1px solid var(--line);padding:7px 10px;border-radius:10px;background:none;cursor:pointer;transition:background .25s,transform .25s,color .25s,border-color .25s;white-space:nowrap}
-.ask:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
-.ask:disabled{cursor:default;transform:none}
-.ask.sent{color:var(--ok);border-color:rgba(46,229,157,.45);background:rgba(46,229,157,.08)}
-.ask.err{color:var(--zy);border-color:rgba(255,122,69,.45);background:rgba(255,122,69,.08)}
-.ck{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none}.ck input{position:absolute;opacity:0;pointer-events:none}
-.box{width:26px;height:26px;border-radius:8px;border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;transition:all .35s var(--e);position:relative}
-.box svg{width:16px;height:16px;stroke:#062;stroke-width:3.5;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .4s .1s var(--e)}
-.ck input:checked+.box{background:var(--ok);border-color:var(--ok);transform:scale(1.08);box-shadow:0 0 18px rgba(46,229,157,.55)}.ck input:checked+.box svg{stroke-dashoffset:0}
-.ck input:focus-visible+.box{outline:2px solid #fff;outline-offset:2px}
-.pop{animation:pop .5s var(--e)}@keyframes pop{40%{transform:scale(1.35)}}
-.spark{position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:spark .7s var(--e) forwards}@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
-.empty{color:var(--mut);text-align:center;padding:60px;grid-column:1/-1;font-size:15px}
-.sk{border-radius:20px;aspect-ratio:4/6.4;background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.04) 70%);background-size:200% 100%;animation:sheen 1.4s linear infinite}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Zyad chat · checklist</title>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("theme-pref");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-subtle: #efefec;
+      --surface-hover: #e7e7e3;
+      --border: rgba(20, 20, 19, 0.09);
+      --border-strong: rgba(20, 20, 19, 0.18);
+      --ink: #141413;
+      --ink-secondary: #4e4e4a;
+      --ink-muted: #70706a;
+      --accent: #1f5eff;
+      --accent-soft: rgba(31, 94, 255, 0.1);
+      --ok: #15803d;
+      --ok-bg: #eaf6ee;
+      --ok-border: rgba(21, 128, 61, 0.28);
+      --err: #c81e1e;
+      --err-bg: #fef2f2;
+      --err-border: rgba(200, 30, 30, 0.28);
+      --me-bg: #eef3ff;
+      --me-ink: #1d4ed8;
+      --zy-bg: #fdf3e7;
+      --zy-ink: #b45309;
+      --scrim: rgba(17, 17, 16, 0.48);
+      --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.05);
+      --shadow-md: 0 8px 24px -6px rgba(20, 20, 19, 0.1);
+      --shadow-lg: 0 24px 60px -12px rgba(20, 20, 19, 0.24);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 14px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+    }
 
-.tabs{position:sticky;top:0;z-index:6;display:flex;justify-content:center;padding:12px 0 0;background:rgba(7,8,12,.6);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
-.tabs .grp{padding:5px}.tabs button{position:relative;z-index:1;border:0;background:none;color:var(--mut);padding:9px 22px;border-radius:99px;font:700 14px inherit;font-family:inherit;cursor:pointer;transition:color .3s;display:flex;align-items:center;gap:8px}
-.tabs button.on{color:#0b0b0f}.tabs svg{width:15px;height:15px;fill:currentColor}
-.tabs .pill{background:linear-gradient(90deg,#fff,#efeaff)}
-header{top:58px}body.tx #igh,body.tx #g,body.ti #xh,body.ti #gx{display:none}
-#xh h1{background:linear-gradient(90deg,#fff,#a8d8ff 50%,#c9bfff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.xc{aspect-ratio:auto;padding:16px 14px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(29,155,240,.22),rgba(139,108,255,.14));border-bottom:1px solid var(--line);position:relative}
-.av{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#1d9bf0,#8b6cff);box-shadow:0 0 0 2px rgba(255,255,255,.12)}
-.xc .t{font-size:14px}.xc .h{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xc .nm{min-width:0}
-#gx{grid-auto-rows:10px;grid-auto-flow:dense;row-gap:0;align-items:start}#gx .c{max-height:420px;margin-bottom:18px}#gx .c.w{grid-column:span 2}#gx .c.w .xn{font-size:14.5px}#gx .empty,#gx .sk{grid-row:span 30}@media(max-width:720px){#gx .c{margin-bottom:12px}}@media(max-width:440px){#gx .c.w{grid-column:auto}}
-.xn{font-size:13.5px;color:#d7dbe3;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;max-height:280px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;padding-right:4px}
-.xn.ov{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent);padding-bottom:18px}.xn.ov.end{-webkit-mask-image:none;mask-image:none}
-.xn::-webkit-scrollbar{width:5px}.xn::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:9px}
-.c.done .xc .t{text-decoration:line-through;text-decoration-color:var(--ok)}
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #111110;
+        --surface: #191917;
+        --surface-subtle: #232320;
+        --surface-hover: #2c2c28;
+        --border: rgba(243, 243, 240, 0.09);
+        --border-strong: rgba(243, 243, 240, 0.19);
+        --ink: #f3f3f0;
+        --ink-secondary: #adada6;
+        --ink-muted: #96968f;
+        --accent: #5b8def;
+        --accent-soft: rgba(91, 141, 239, 0.15);
+        --ok: #34d399;
+        --ok-bg: rgba(52, 211, 153, 0.12);
+        --ok-border: rgba(52, 211, 153, 0.32);
+        --err: #f87171;
+        --err-bg: rgba(248, 113, 113, 0.12);
+        --err-border: rgba(248, 113, 113, 0.32);
+        --me-bg: rgba(91, 141, 239, 0.18);
+        --me-ink: #93b8ff;
+        --zy-bg: rgba(245, 158, 11, 0.18);
+        --zy-ink: #fbbf24;
+        --scrim: rgba(0, 0, 0, 0.68);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+        --shadow-md: 0 10px 26px -8px rgba(0, 0, 0, 0.48);
+        --shadow-lg: 0 28px 68px -14px rgba(0, 0, 0, 0.72);
+      }
+    }
 
-.c{cursor:pointer}
-.md{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,6,10,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transition:opacity .35s var(--e)}
-.md.open{opacity:1}.md[hidden]{display:none}
-.mbox{position:relative;width:min(460px,100%);max-height:calc(100vh - 40px);background:#12141b;border:1px solid var(--line);border-radius:22px;box-shadow:0 40px 100px -20px rgba(0,0,0,.9);display:flex;flex-direction:column;overflow:hidden;transform:translateY(24px) scale(.94);transition:transform .45s var(--e)}
-.md.open .mbox{transform:none}
-.mhd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.mhd .mt{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mhd .ms{color:var(--mut);font-size:12px;font-weight:500}
-.mbody{overflow:auto;flex:1;min-height:300px;background:#fff;display:flex;justify-content:center}.mbody.dk{background:#05060a}
-.mbody iframe{width:100%;height:min(720px,calc(100vh - 160px));border:0;display:block}
-.mbody img{max-width:100%;object-fit:contain;display:block}.mbody .twitter-tweet{margin:10px auto!important}
-.mbody.sw{animation:mswap .35s var(--e)}@keyframes mswap{from{opacity:0;transform:translateX(var(--sx,0))}}
-.mft{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);gap:8px}
-.mft a{color:var(--fg);font-size:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);padding:7px 10px;border-radius:10px}
-.mx,.mnav{border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:grid;place-items:center;transition:background .2s,transform .2s}
-.mx:hover,.mnav:hover{background:rgba(255,255,255,.16);transform:scale(1.06)}
-.mnav{position:fixed;top:50%;transform:translateY(-50%);width:48px;height:48px;font-size:22px;z-index:51}.mnav:hover{transform:translateY(-50%) scale(1.08)}.mprev{left:max(12px,calc(50% - 300px))}.mnext{right:max(12px,calc(50% - 300px))}
-@media(max-width:640px){.mnav{top:auto;bottom:16px;transform:none}.mnav:hover{transform:scale(1.06)}.mprev{left:16px}.mnext{right:16px}}
-.mdone{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:none;color:var(--fg);padding:7px 12px;border-radius:10px;font:600 13px inherit;font-family:inherit;cursor:pointer}
-.mdone .box{width:22px;height:22px}.mdone.on .box{background:var(--ok);border-color:var(--ok);box-shadow:0 0 18px rgba(46,229,157,.55)}.mdone.on .box svg{stroke-dashoffset:0}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.c{transform:none!important}}
-</style></head><body>
-<div class="bgfx"><b></b><b></b><b></b></div>
-<nav class="tabs"><div class="grp" id="gt"><span class="pill"></span><button data-t="ig" class="on"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.7a5.1 5.1 0 100 10.2 5.1 5.1 0 000-10.2zm0 8.4a3.3 3.3 0 110-6.6 3.3 3.3 0 010 6.6zm5.3-9.8a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>Instagram</button><button data-t="x"><svg viewBox="0 0 24 24"><path d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.9 2.3h7l4.8 6.4 5.5-6.4zm-1.2 17.9h1.9L7.1 4.2H5.1L17 20.2z"/></svg>X</button></div></nav>
-<header id="igh"><div class="wrap"><div class="top"><div><h1>Chat with Zyad Ahmed</h1><div class="sub">Instagram · ziad25.5 · shared reels &amp; posts</div></div>
-<div class="stat"><b id="num">0</b><span>/ <b id="tot">0</b> done · <b id="pct">0%</b></span></div></div>
-<div class="bar"><i id="pb"></i></div>
-<div class="f"><div class="grp" id="gv"><span class="pill"></span><button data-v="all" class="on">All</button><button data-v="open">Open</button><button data-v="done">Done</button></div>
-<div class="grp" id="gs"><span class="pill"></span><button data-s="all" class="on">Everyone</button><button data-s="me">Me</button><button data-s="Zyad">Zyad</button></div>
-<div class="grp" id="go"><span class="pill"></span><button data-o="new" class="on">Newest</button><button data-o="old">Oldest</button></div></div></div></header>
-<main id="g"></main>
-<header id="xh"><div class="wrap"><div class="top"><div><h1>X bookmarks</h1><div class="sub">X · saved posts · last 2 months · managed by X Saved</div></div>
-<div class="stat"><b id="xnum">0</b><span>/ <b id="xtot">0</b> done · <b id="xpct">0%</b></span></div></div>
-<div class="bar"><i id="xpb"></i></div>
-<div class="f"><div class="grp" id="xgv"><span class="pill"></span><button data-v="all" class="on">All</button><button data-v="open">Open</button><button data-v="done">Done</button></div>
-<div class="grp" id="xgo"><span class="pill"></span><button data-o="new" class="on">Newest</button><button data-o="old">Oldest</button></div></div></div></header>
-<main id="gx"></main>
-<div class="md" id="md" hidden role="dialog" aria-modal="true"><button class="mnav mprev" aria-label="Previous">‹</button><button class="mnav mnext" aria-label="Next">›</button>
-<div class="mbox"><div class="mhd"><div class="mt"><span id="mtt"></span> <span class="ms" id="mss"></span></div><button class="mx" aria-label="Close">✕</button></div>
-<div class="mbody" id="mbd"></div><div class="mft"><button class="mdone" id="mdn"><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Done</button><span class="ms" id="mpos"></span><a id="mop" target="_blank" rel="noopener">Open ↗</a></div></div></div>
-<script>
-const U="https://rurujgdcihgmdiqbgbbv.supabase.co/rest/v1/ig_chat_checklist",K="sb_publishable_8lpnfDeZR3_W01V9-hL8mA_0SbXnY26";
-const H={apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"};
-const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,G=document.getElementById("g");
-let items=[],fv="all",fs="all",fo="new",shown=-1;
-const ord=a=>[...a].sort((x,y)=>fo=="new"?y.n-x.n:x.n-y.n);
-G.innerHTML=Array(10).fill('<div class="sk"></div>').join("");
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-async function load(first){try{const r=await fetch(U+"?select=*&order=n.desc",{headers:H});const d=await r.json();if(!Array.isArray(d))return;
-const sig=JSON.stringify(d.map(i=>[i.n,i.checked,i.note,i.url]));if(!first&&sig==load.sig)return;load.sig=sig;items=d;first?render(true):sync()}catch(e){}}
-function stats(){const d=items.filter(i=>i.checked).length,t=items.length,p=t?Math.round(d/t*100):0;
-document.getElementById("pb").style.width=p+"%";document.getElementById("tot").textContent=t;document.getElementById("pct").textContent=p+"%";
-const el=document.getElementById("num"),from=+el.textContent||0;if(RM||from==d){el.textContent=d;return}
-const t0=performance.now();(function f(n){const k=Math.min(1,(n-t0)/600);el.textContent=Math.round(from+(d-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
-const vis=i=>(fv=="all"||(fv=="done")==i.checked)&&(fs=="all"||i.sender==fs);
-const card=(i,k)=>`<div class="c in ${i.checked?"done":""}" data-n="${i.n}" style="--i:${k}"><div class="im"><span class="badge ${i.sender=="me"?"me":"zy"}">${i.sender=="me"?"Me":"Zyad"}</span><span class="num">#${i.n}</span><img loading="lazy" src="${esc(i.image)}" alt=""></div>
-<div class="b"><div class="d">${esc(i.date)}</div><div class="t" dir="auto" title="${esc(i.creator)}">${esc(i.creator)}</div><div class="note">${esc(i.note)}</div>
-<div class="ft"><label class="ck"><input type="checkbox" data-n="${i.n}" ${i.checked?"checked":""}><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Done</label><div class="acts"><button type="button" class="ask">Ask Saved Items</button>${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">Open ↗</a>`:""}</div></div></div></div>`;
-function render(){stats();const v=ord(items.filter(vis));G.innerHTML=v.length?v.map(card).join(""):'<div class="empty">Nothing here — all clear ✨</div>'}
-function flip(fn){G.querySelectorAll(".c").forEach(e=>e.getAnimations().forEach(a=>{if(a.animationName!="rise")a.cancel()}));
-if(RM){fn();return}
-const old=new Map([...G.querySelectorAll(".c")].map(e=>[e.dataset.n,e.getBoundingClientRect()]));fn();
-G.querySelectorAll(".c").forEach(e=>{const o=old.get(e.dataset.n);if(!o)return;e.classList.remove("in");const r=e.getBoundingClientRect(),dx=o.left-r.left,dy=o.top-r.top;if(!dx&&!dy)return;
-e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:550,easing:"cubic-bezier(.22,1,.36,1)"})})}
-function sync(){flip(()=>{const want=ord(items.filter(vis)),cur=new Map([...G.querySelectorAll(".c")].map(e=>[e.dataset.n,e]));G.querySelector(".empty")?.remove();[...G.children].forEach(e=>{if(!e.classList.contains("c"))e.remove()});
-let k=0;const frag=[];want.forEach(i=>{let e=cur.get(String(i.n));if(e){cur.delete(String(i.n));e.classList.toggle("done",i.checked);e.querySelector("input").checked=i.checked}else{const t=document.createElement("div");t.innerHTML=card(i,k++);e=t.firstChild}frag.push(e)});
-cur.forEach(e=>e.remove());G.replaceChildren(...frag);if(!want.length)G.innerHTML='<div class="empty">Nothing here — all clear ✨</div>'});stats()}
-function burst(el){if(RM)return;const r=el.getBoundingClientRect();for(let j=0;j<12;j++){const s=document.createElement("i");s.className="spark";const a=j/12*6.28,d=24+Math.random()*22;
-s.style.cssText=`left:${r.left+r.width/2-3}px;top:${r.top+r.height/2-3}px;position:fixed;background:${["#2ee59d","#8b6cff","#ff7a45","#fff"][j%4]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;
-document.body.appendChild(s);setTimeout(()=>s.remove(),750)}}
-G.addEventListener("change",async e=>{const n=+e.target.dataset.n;if(!n)return;const it=items.find(i=>i.n==n);it.checked=e.target.checked;
-const box=e.target.nextElementSibling;box.classList.remove("pop");void box.offsetWidth;box.classList.add("pop");if(it.checked)burst(box);
-const c=e.target.closest(".c");c.classList.toggle("done",it.checked);stats();
-setTimeout(()=>{if(!vis(it))sync()},450);
-const r=await fetch(U+"?n=eq."+n,{method:"PATCH",headers:{...H,Prefer:"return=minimal"},body:JSON.stringify({checked:it.checked,updated_at:new Date().toISOString()})});
-if(!r.ok){alert("Save failed");it.checked=!it.checked;sync()}else load.sig=null});
-function pill(g){const p=g.querySelector(".pill"),b=g.querySelector(".on");p.style.left=b.offsetLeft+"px";p.style.width=b.offsetWidth+"px"}
-["gv","gs","go"].forEach(id=>{const g=document.getElementById(id);pill(g);g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b));pill(g);if(b.dataset.v)fv=b.dataset.v;else if(b.dataset.s)fs=b.dataset.s;else fo=b.dataset.o;sync()})});
-addEventListener("resize",()=>{pill(gv);pill(gs);pill(go)});
-if(!RM&&matchMedia("(hover:hover)").matches){G.addEventListener("pointermove",e=>{const c=e.target.closest(".c");if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-c.style.setProperty("--ry",(x-.5)*8+"deg");c.style.setProperty("--rx",(.5-y)*8+"deg");c.style.setProperty("--mx",x*100+"%");c.style.setProperty("--my",y*100+"%")});
-G.addEventListener("pointerout",e=>{const c=e.target.closest(".c");if(c&&!c.contains(e.relatedTarget)){c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")}})}
-G.addEventListener("animationend",e=>{if(e.animationName=="rise")e.target.classList.remove("in")});
-load(true);setInterval(()=>load(false),60000);
-</script>
-<script>
-/* Generic embed modal. window.openEmbedModal({items:[{type:'instagram'|'x'|'image',url,image,title,sub,done}], index, onToggle(item,index,done), onClose})
-   or openEmbedModal(singleItem, {onToggle}). Arrows/←→ move within items; Esc/backdrop/✕ close. */
-(()=>{const M=document.getElementById("md"),B=document.getElementById("mbd"),$=id=>document.getElementById(id);let S=null;
-const igId=u=>(String(u||"").match(/instagram\.com\/(?:p|reel|tv)\/([\w-]+)/)||[])[1];
-const xId=u=>(String(u||"").match(/(?:x|twitter)\.com\/[^/]+\/status\/(\d+)/)||[])[1];
-function loadTw(cb){if(window.twttr&&twttr.widgets)return cb();if(!loadTw.p){loadTw.p=[];const s=document.createElement("script");s.src="https://platform.twitter.com/widgets.js";s.async=true;s.onload=()=>twttr.ready(()=>loadTw.p.forEach(f=>f()));document.head.appendChild(s)}loadTw.p.push(cb)}
-function show(dir){const it=S.items[S.i];$("mtt").textContent=it.title||"";$("mss").textContent=it.sub||"";$("mpos").textContent=S.items.length>1?`${S.i+1} / ${S.items.length}`:"";
-const op=$("mop");op.style.display=it.url?"":"none";op.href=it.url||"#";$("mdn").classList.toggle("on",!!it.done);
-B.className="mbody";B.innerHTML="";let id;
-if(it.type=="instagram"&&(id=igId(it.url))){B.innerHTML=`<iframe src="https://www.instagram.com/p/${id}/embed/captioned/" allowtransparency="true" allow="encrypted-media; autoplay; clipboard-write" scrolling="yes" loading="eager"></iframe>`}
-else if(it.type=="x"&&(id=xId(it.url))){B.classList.add("dk");const d=document.createElement("div");d.style.cssText="width:100%;padding:8px";B.appendChild(d);
- d.innerHTML='<div class="ms" style="text-align:center;padding:40px">Loading post…</div>';loadTw(()=>{if(S&&S.items[S.i]===it){d.innerHTML="";twttr.widgets.createTweet(id,d,{theme:"dark",dnt:true,align:"center"}).then(el=>{if(!el&&it.image)d.innerHTML=`<img src="${it.image}">`})}})}
-else{B.classList.add("dk");if(it.image){const im=new Image();im.src=it.image;B.appendChild(im)}else B.innerHTML='<div class="ms" style="padding:40px">No preview</div>'}
-if(dir&&!RM){B.style.setProperty("--sx",dir*40+"px");void B.offsetWidth;B.classList.add("sw")}
-M.querySelectorAll(".mnav").forEach(b=>b.style.display=S.items.length>1?"":"none")}
-function go(d){if(!S||S.items.length<2)return;S.i=(S.i+d+S.items.length)%S.items.length;show(d)}
-function close(){if(!S)return;const s=S;S=null;M.classList.remove("open");document.body.style.overflow="";setTimeout(()=>{if(!S){M.hidden=true;B.innerHTML=""}},RM?0:350);s.onClose&&s.onClose()}
-window.openEmbedModal=(o,opt)=>{if(!o.items)o={...(opt||{}),items:[o],index:0};S={items:o.items,i:Math.max(0,o.index|0),onToggle:o.onToggle,onClose:o.onClose};
-M.hidden=false;document.body.style.overflow="hidden";show(0);requestAnimationFrame(()=>requestAnimationFrame(()=>M.classList.add("open")))};
-window.closeEmbedModal=close;
-$("mdn").onclick=()=>{const it=S.items[S.i];it.done=!it.done;$("mdn").classList.toggle("on",it.done);const bx=$("mdn").querySelector(".box");bx.classList.remove("pop");void bx.offsetWidth;bx.classList.add("pop");if(it.done&&typeof burst=="function")burst(bx);S.onToggle&&S.onToggle(it,S.i,it.done)};
-M.querySelector(".mx").onclick=close;M.querySelector(".mprev").onclick=()=>go(-1);M.querySelector(".mnext").onclick=()=>go(1);
-M.addEventListener("click",e=>{if(e.target===M)close()});
-addEventListener("keydown",e=>{if(!S)return;if(e.key=="Escape")close();else if(e.key=="ArrowLeft")go(-1);else if(e.key=="ArrowRight")go(1)});
-/* shared helper: open modal over the visible cards of a grid; Done toggle clicks the card's own checkbox (reuses its save logic) */
-window.openGridModal=(grid,card,map)=>{const cards=[...grid.querySelectorAll(".c")];openEmbedModal({items:cards.map(c=>({...map(c.dataset.n),_c:c})),index:cards.indexOf(card),
- onToggle:(it,i,done)=>{const inp=it._c.querySelector("input[type=checkbox]");if(inp&&inp.checked!=done){inp.checked=done;inp.dispatchEvent(new Event("change",{bubbles:true}))}}})};
-const cardClick=(grid,map)=>grid.addEventListener("click",e=>{if(e.target.closest("label,a,input,button"))return;const c=e.target.closest(".c");if(c)openGridModal(grid,c,map)});
-cardClick(document.getElementById("g"),n=>{const i=items.find(x=>String(x.n)==n)||{};return{type:i.url?"instagram":"image",url:i.url,image:(typeof IMG!="undefined"&&IMG[i.image])||i.image,title:i.creator,sub:`${i.sender=="me"?"Me":"Zyad"} · ${i.date} · #${i.n}`,done:i.checked}});
-async function askSaved(btn,payload){
-  if(btn.dataset.st==="sent"||btn.dataset.st==="load")return;
-  const label="Ask Saved Items";
-  btn.dataset.st="load";btn.disabled=true;btn.classList.remove("sent","err");btn.textContent="Sending…";
-  try{
-    const r=await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-    if(!r.ok)throw new Error("fail");
-    btn.dataset.st="sent";btn.classList.add("sent");btn.textContent="Sent to Saved Items";
-  }catch(err){
-    btn.dataset.st="err";btn.disabled=false;btn.classList.add("err");btn.textContent="Couldn't send";
-    setTimeout(()=>{if(btn.dataset.st==="err"){btn.dataset.st="";btn.classList.remove("err");btn.textContent=label}},2500);
-  }
-}
-const wireAsk=(grid,map)=>grid.addEventListener("click",e=>{const b=e.target.closest("button.ask");if(!b||!grid.contains(b))return;const c=b.closest(".c");if(c)askSaved(b,map(c.dataset.n))});
-wireAsk(document.getElementById("g"),n=>{const i=items.find(x=>String(x.n)==n)||{};return{platform:"instagram",id:String(i.n??n),author:i.creator??"",summary:i.note??"",url:i.url??""}});
-window.__wireAsk=wireAsk;
-window.__cardClick=cardClick;})();
-</script>
-<script>
-(()=>{const XU="https://rurujgdcihgmdiqbgbbv.supabase.co/rest/v1/x_bookmarks",X=document.getElementById("gx");
-let xi=[],xv="all",xo="new",xl=false;const $=id=>document.getElementById(id);
-const fd=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"";
-const xvis=i=>xv=="all"||(xv=="done")==i.checked;
-const xord=a=>[...a].sort((p,q)=>{const c=(p.posted||"").localeCompare(q.posted||"")||p.id.localeCompare(q.id);return xo=="new"?-c:c});
-function nm(a){const m=String(a||"").match(/^(@\S+)\s*(?:\((.*)\))?/);return m?{h:m[1],n:m[2]||m[1]}:{h:"",n:a||"?"}}
-const xcard=(i,k)=>{const a=nm(i.author);return `<div class="c in ${i.checked?"done":""}" data-n="${esc(i.id)}" style="--i:${Math.min(k,30)}"><div class="xc"><div class="av">${esc((a.n.replace(/^@/,"")[0]||"?").toUpperCase())}</div><div class="nm"><div class="t" dir="auto" title="${esc(a.n)}">${esc(a.n)}</div><div class="h">${esc(a.h)}</div></div></div>
-<div class="b"><div class="d">${esc(fd(i.posted))}</div><div class="xn" dir="auto">${esc(i.summary)}</div>
-<div class="ft"><label class="ck"><input type="checkbox" data-id="${esc(i.id)}" ${i.checked?"checked":""}><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Done</label><div class="acts"><button type="button" class="ask">Ask Saved Items</button>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open on X ↗</a>`:""}</div></div></div></div>`};
-function xstats(){const d=xi.filter(i=>i.checked).length,t=xi.length,p=t?Math.round(d/t*100):0;$("xpb").style.width=p+"%";$("xtot").textContent=t;$("xpct").textContent=p+"%";$("xnum").textContent=d}
-function xrender(){xstats();const v=xord(xi.filter(xvis));X.innerHTML=v.length?v.map(xcard).join(""):'<div class="empty">Nothing here — all clear ✨</div>';xov();bento()}
-function bento(){const L=xi.map(i=>(i.summary||"").length).sort((a,b)=>b-a),th=L[Math.floor(L.length*.15)]||1e9;const cs=X.querySelectorAll(".c");cs.forEach(c=>{const i=xi.find(x=>x.id==c.dataset.n);c.classList.toggle("w",!!i&&(i.summary||"").length>th);c.style.height="";c.style.maxHeight="";c.style.gridRowEnd=""});
-const g=parseFloat(getComputedStyle(cs[0]||X).marginBottom)||0;cs.forEach(c=>{const s=Math.ceil((c.offsetHeight+g)/10);c.style.gridRowEnd="span "+s;c.style.maxHeight="none";c.style.height=(s*10-g)+"px"});
-const R=[...cs].map(c=>[c,{top:c.offsetTop,left:c.offsetLeft,right:c.offsetLeft+c.offsetWidth,bottom:c.offsetTop+c.offsetHeight}]),ad=R.map(([c,r])=>{let m=1e9;R.forEach(([d,q])=>{if(d!=c&&q.top>=r.bottom-1&&q.left<r.right-2&&q.right>r.left+2)m=Math.min(m,q.top-r.bottom-g)});return m});
-R.forEach(([c,r],k)=>{const a=Math.round(ad[k]/10);if(a>0&&a<60){const s=parseInt(c.style.gridRowEnd.slice(5))+a;c.style.gridRowEnd="span "+s;c.style.height=(s*10-g)+"px"}})}
-function xov(){X.querySelectorAll(".xn").forEach(e=>{e.classList.toggle("ov",e.scrollHeight>e.clientHeight+2);e.onscroll=()=>e.classList.toggle("end",e.scrollTop+e.clientHeight>=e.scrollHeight-4)})}
-async function xload(first){try{const r=await fetch(XU+"?select=*",{headers:H});const d=await r.json();if(!Array.isArray(d))return;const s=JSON.stringify(d.map(i=>[i.id,i.checked]));if(!first&&s==xload.s)return;xload.s=s;xi=d;xrender()}catch(e){}}
-X.addEventListener("change",async e=>{const id=e.target.dataset.id;if(!id)return;const it=xi.find(i=>i.id==id);it.checked=e.target.checked;
-const box=e.target.nextElementSibling;box.classList.remove("pop");void box.offsetWidth;box.classList.add("pop");if(it.checked)burst(box);
-e.target.closest(".c").classList.toggle("done",it.checked);xstats();setTimeout(()=>{if(!xvis(it))xrender()},450);
-const r=await fetch(XU+"?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{...H,Prefer:"return=minimal"},body:JSON.stringify({checked:it.checked,updated_at:new Date().toISOString()})});
-if(!r.ok){alert("Save failed");it.checked=!it.checked;xrender()}else xload.s=null});
-["xgv","xgo"].forEach(id=>{const g=$(id);g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b));pill(g);if(b.dataset.v)xv=b.dataset.v;else xo=b.dataset.o;xrender()})});
-if(!RM&&matchMedia("(hover:hover)").matches){X.addEventListener("pointermove",e=>{const c=e.target.closest(".c");if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-c.style.setProperty("--ry",(x-.5)*8+"deg");c.style.setProperty("--rx",(.5-y)*8+"deg");c.style.setProperty("--mx",x*100+"%");c.style.setProperty("--my",y*100+"%")});
-X.addEventListener("pointerout",e=>{const c=e.target.closest(".c");if(c&&!c.contains(e.relatedTarget)){c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")}})}
-X.addEventListener("animationend",e=>{if(e.animationName=="rise")e.target.classList.remove("in")});
-if(window.__cardClick)__cardClick(X,id=>{const i=xi.find(x=>String(x.id)==id)||{};const a=nm(i.author);return{type:"x",url:i.link,title:a.n,sub:a.h+(i.posted?" · "+fd(i.posted):""),done:i.checked}});
-if(window.__wireAsk)__wireAsk(X,id=>{const i=xi.find(x=>String(x.id)==id)||{};return{platform:"x",id:String(i.id??id),author:i.author??"",summary:i.summary??"",url:i.link??""}});
-const gt=$("gt");function tab(t,push){document.body.className=t=="x"?"tx":"ti";gt.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));pill(gt);
-document.title=t=="x"?"X bookmarks · checklist":"Zyad chat · checklist";
-if(t=="x"){if(!xl){xl=true;X.innerHTML=Array(10).fill('<div class="sk"></div>').join("");xload(true);setInterval(()=>xload(false),60000)}else xrender();pill($("xgv"));pill($("xgo"))}
-else{pill(gv);pill(gs);pill(go);if(typeof render=="function")render()}
-if(push)history.replaceState(null,"",t=="x"?"#x":"#instagram")}
-gt.addEventListener("click",e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t,true)});
-addEventListener("hashchange",()=>tab(location.hash=="#x"?"x":"ig"));
-let bt;addEventListener("resize",()=>{clearTimeout(bt);bt=setTimeout(()=>{if(document.body.className=="tx")bento()},120);xov();pill(gt);pill($("xgv"));pill($("xgo"))});
-tab(location.hash=="#x"?"x":"ig")})();
-</script></body></html>
+    :root[data-theme="dark"] {
+      --bg: #111110;
+      --surface: #191917;
+      --surface-subtle: #232320;
+      --surface-hover: #2c2c28;
+      --border: rgba(243, 243, 240, 0.09);
+      --border-strong: rgba(243, 243, 240, 0.19);
+      --ink: #f3f3f0;
+      --ink-secondary: #adada6;
+      --ink-muted: #96968f;
+      --accent: #5b8def;
+      --accent-soft: rgba(91, 141, 239, 0.15);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.12);
+      --ok-border: rgba(52, 211, 153, 0.32);
+      --err: #f87171;
+      --err-bg: rgba(248, 113, 113, 0.12);
+      --err-border: rgba(248, 113, 113, 0.32);
+      --me-bg: rgba(91, 141, 239, 0.18);
+      --me-ink: #93b8ff;
+      --zy-bg: rgba(245, 158, 11, 0.18);
+      --zy-ink: #fbbf24;
+      --scrim: rgba(0, 0, 0, 0.68);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+      --shadow-md: 0 10px 26px -8px rgba(0, 0, 0, 0.48);
+      --shadow-lg: 0 28px 68px -14px rgba(0, 0, 0, 0.72);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+      caret-color: var(--accent);
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button, input, a { font-family: inherit; }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover { color: var(--ink); }
+
+    .nav-tab.on {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-tab svg { width: 15px; height: 15px; flex: none; }
+
+    .tab-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      padding: 1px 6px;
+      border-radius: 99px;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .nav-tab.on .tab-count {
+      color: var(--ink-secondary);
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      transition: border-color 140ms var(--ease), color 140ms var(--ease), background 140ms var(--ease);
+    }
+
+    .nav-tabs.chord-active .kbd {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .progress-text strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 88px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--surface-hover);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      display: block;
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      background: var(--ok);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 320ms var(--ease);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn svg { width: 16px; height: 16px; }
+
+    /* View Visibility */
+    body.tx #ig-view, body.ti #x-view { display: none; }
+
+    /* Page Container */
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    .shell--narrow {
+      max-width: 800px;
+    }
+
+    /* Section Header & Filter Bar */
+    .page-head {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .head-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .head-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .head-sub {
+      margin: 3px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+      max-width: 320px;
+    }
+
+    .search-box svg.lead-ic {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 32px 0 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13.5px;
+      transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+
+    .search-input::placeholder { color: var(--ink-muted); }
+
+    .search-input:hover { border-color: var(--border-strong); }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-muted);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-clear.show { display: inline-flex; }
+    .search-clear:hover { background: var(--surface-subtle); color: var(--ink); }
+    .search-clear svg { width: 14px; height: 14px; }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms var(--ease), color 150ms var(--ease);
+      white-space: nowrap;
+    }
+
+    .seg button:hover { color: var(--ink); }
+
+    .seg button.on {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Instagram Gallery Grid */
+    #g {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .ig-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color 180ms var(--ease), transform 180ms var(--ease), box-shadow 180ms var(--ease), opacity 220ms var(--ease);
+    }
+
+    .ig-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .ig-card.done {
+      opacity: 0.62;
+    }
+
+    .ig-card.done:hover {
+      opacity: 0.88;
+    }
+
+    .ig-card.done .ig-creator {
+      text-decoration: line-through;
+      text-decoration-color: var(--ink-muted);
+    }
+
+    .ig-media {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .ig-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      transition: transform 320ms var(--ease);
+    }
+
+    .ig-card:hover .ig-media img {
+      transform: scale(1.025);
+    }
+
+    .ig-card.done .ig-media img {
+      filter: saturate(0.45);
+    }
+
+    .ig-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .chip--me {
+      background: color-mix(in srgb, var(--me-bg) 92%, transparent);
+      color: var(--me-ink);
+    }
+
+    .chip--zy {
+      background: color-mix(in srgb, var(--zy-bg) 92%, transparent);
+      color: var(--zy-ink);
+    }
+
+    .chip--num {
+      background: rgba(20, 20, 19, 0.64);
+      color: #f3f3f0;
+    }
+
+    .ig-body {
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .ig-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ig-creator {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .ig-date {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .ig-note {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 18px;
+    }
+
+    .ig-note:empty { display: none; }
+
+    .ig-foot {
+      padding: 9px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .ig-acts {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    /* Shared Checkbox Control */
+    .ck {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+      padding: 3px 2px;
+      border-radius: 6px;
+    }
+
+    .ck:hover { color: var(--ink); }
+
+    .ck input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .box {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease), transform 150ms var(--ease);
+    }
+
+    .box svg {
+      width: 12px;
+      height: 12px;
+      stroke: #ffffff;
+      stroke-width: 2.75;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 140ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .ck:hover .box { border-color: var(--ink-muted); }
+
+    .ck input:checked + .box,
+    .mdone.on .box {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .ck input:checked + .box svg,
+    .mdone.on .box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .ck input:focus-visible + .box {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Shared Action Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .btn svg { width: 13.5px; height: 13.5px; flex: none; }
+
+    .btn--icon {
+      width: 28px;
+      padding: 0;
+      flex: none;
+    }
+
+    .btn.ask.sent {
+      color: var(--ok);
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .btn.ask.err {
+      color: var(--err);
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .spin {
+      animation: spin 800ms linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* X Bookmarks Editorial Feed */
+    #gx {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    #gx.is-empty {
+      background: transparent;
+      border: 0;
+    }
+
+    .x-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      gap: 14px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 150ms var(--ease), opacity 200ms var(--ease);
+    }
+
+    .x-thumb-col {
+      display: flex;
+      align-items: flex-start;
+      padding-top: 2px;
+    }
+
+    .x-thumb-col:empty { display: none; }
+
+    .x-thumb {
+      position: relative;
+      width: 152px;
+      height: 106px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      flex: none;
+    }
+
+    .x-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 280ms var(--ease);
+    }
+
+    .x-row:hover .x-thumb img { transform: scale(1.03); }
+
+    .x-row.done .x-thumb img { filter: saturate(0.45); }
+
+    .x-thumb--sk {
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    .x-play {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(20, 20, 19, 0.76);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .x-play svg { width: 11px; height: 11px; margin-left: 1px; }
+
+    .x-av img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .x-row:last-child { border-bottom: 0; }
+
+    .x-row:hover { background: var(--surface-subtle); }
+
+    .x-row.done { opacity: 0.56; }
+    .x-row.done:hover { opacity: 0.86; }
+    .x-row.done .x-author-name {
+      text-decoration: line-through;
+      text-decoration-color: var(--ink-muted);
+    }
+
+    .x-check-col {
+      padding-top: 1px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .x-check-col .ck { padding: 2px; gap: 0; }
+    .x-check-col .box { width: 20px; height: 20px; border-radius: 6px; }
+
+    .x-content {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .x-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .x-author {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .x-av {
+      width: 24px;
+      height: 24px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .x-author-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .x-handle {
+      font-size: 13px;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .x-date {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .x-summary {
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--ink);
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      max-width: 68ch;
+    }
+
+    .x-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    /* Empty & Loading States */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--ink-muted);
+    }
+
+    .empty-icon svg { width: 20px; height: 20px; }
+
+    .empty-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .empty-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      max-width: 340px;
+    }
+
+    .sk-ig {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .sk-ig-media {
+      aspect-ratio: 4 / 5;
+      background: var(--surface-subtle);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    .sk-ig-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sk-line {
+      height: 11px;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    .sk-x-row {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sk-x-row:last-child { border-bottom: 0; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.48; }
+    }
+
+    /* Modal */
+    .md {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--scrim);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 180ms var(--ease);
+    }
+
+    .md.open { opacity: 1; }
+    .md[hidden] { display: none; }
+
+    .mbox {
+      position: relative;
+      width: min(500px, 100%);
+      max-height: calc(100vh - 40px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(10px) scale(0.98);
+      transition: transform 200ms var(--ease);
+    }
+
+    .md.open .mbox { transform: none; }
+
+    .mhd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mhd-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .mt {
+      font-weight: 600;
+      font-size: 14.5px;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ms {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mbody {
+      overflow: auto;
+      flex: 1;
+      min-height: 300px;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .mbody.dk {
+      background: var(--bg);
+    }
+
+    .mbody iframe {
+      width: 100%;
+      height: min(680px, calc(100vh - 170px));
+      border: 0;
+      display: block;
+    }
+
+    .mbody img {
+      max-width: 100%;
+      max-height: calc(100vh - 170px);
+      object-fit: contain;
+      display: block;
+      margin: auto;
+    }
+
+    .mbody .twitter-tweet { margin: 12px auto !important; }
+
+    /* Instant native X post view inside modal */
+    .x-modal-post {
+      width: 100%;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--ink);
+    }
+
+    .x-mp-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .x-mp-av {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink-secondary);
+      flex: none;
+    }
+
+    .x-mp-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .x-mp-names { min-width: 0; display: flex; flex-direction: column; }
+    .x-mp-name { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    .x-mp-handle { font-size: 13px; color: var(--ink-muted); }
+
+    .x-mp-text {
+      font-size: 15px;
+      line-height: 1.6;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      color: var(--ink);
+    }
+
+    .x-mp-media {
+      display: grid;
+      gap: 6px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .x-mp-media img, .x-mp-media video {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #000000;
+      display: block;
+    }
+
+    .x-mp-quote {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .x-mp-quote-hd {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .x-mp-quote-hd strong { color: var(--ink); font-weight: 600; }
+    .x-mp-quote-hd span { color: var(--ink-muted); }
+
+    .x-mp-quote-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .x-mp-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .x-mp-stats strong { color: var(--ink-secondary); font-weight: 600; }
+
+    .mft {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      gap: 10px;
+      background: var(--surface);
+    }
+
+    .mft-mid {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mdone {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .mdone:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .mdone.on {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .mdone .box { width: 16px; height: 16px; border-radius: 4px; }
+
+    .mnav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .mnav-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .mnav-btn svg { width: 15px; height: 15px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast svg { width: 15px; height: 15px; flex: none; }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .topbar-inner { padding: 10px 14px; gap: 10px; }
+      .progress-track { display: none; }
+      .shell { padding: 18px 14px 56px; }
+      .head-title { font-size: 19px; }
+      .search-box { max-width: none; flex: 1 1 100%; }
+      #g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .ig-foot { padding: 8px 10px; flex-wrap: wrap; }
+      .x-row { padding: 14px; gap: 10px; }
+      .x-summary { font-size: 14.5px; }
+      .x-thumb { width: 92px; height: 92px; }
+      .kbd { display: none; }
+      .md { padding: 12px; }
+    }
+
+    @media (max-width: 480px) {
+      .x-row { grid-template-columns: 26px minmax(0, 1fr); }
+      .x-thumb-col { grid-column: 2; padding-top: 4px; }
+      .x-thumb { width: 100%; height: 168px; }
+    }
+
+    @media (max-width: 440px) {
+      #g { grid-template-columns: 1fr; }
+      .nav-tab { padding: 6px 9px; font-size: 13px; }
+      .progress-text { font-size: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="ti">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="nav-tabs" id="gt" aria-label="Collections">
+        <button type="button" class="nav-tab on" data-t="ig" title="Instagram (Space + 1)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.7a5.1 5.1 0 100 10.2 5.1 5.1 0 000-10.2zm0 8.4a3.3 3.3 0 110-6.6 3.3 3.3 0 010 6.6zm5.3-9.8a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>
+          <span>Instagram</span>
+          <span class="tab-count" id="ig-open-count">–</span>
+          <kbd class="kbd" aria-hidden="true">1</kbd>
+        </button>
+        <button type="button" class="nav-tab" data-t="x" title="X Bookmarks (Space + 2)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.9 2.3h7l4.8 6.4 5.5-6.4zm-1.2 17.9h1.9L7.1 4.2H5.1L17 20.2z"/></svg>
+          <span>X Bookmarks</span>
+          <span class="tab-count" id="x-open-count">–</span>
+          <kbd class="kbd" aria-hidden="true">2</kbd>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="progress-wrap" aria-live="polite">
+          <span class="progress-text"><strong id="top-done">0</strong> / <span id="top-tot">0</span> done</span>
+          <div class="progress-track" aria-hidden="true"><i class="progress-fill" id="top-bar"></i></div>
+        </div>
+        <button type="button" class="icon-btn" id="theme-btn" aria-label="Switch color theme" title="Theme: Auto">
+          <svg id="theme-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section id="ig-view" class="shell">
+    <div class="page-head">
+      <div class="head-row">
+        <div>
+          <h1 class="head-title">Chat with Zyad Ahmed</h1>
+          <p class="head-sub">Instagram · ziad25.5 · shared reels &amp; posts</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" class="search-input" id="ig-q" placeholder="Filter by creator or note…" autocomplete="off" aria-label="Filter Instagram items">
+          <button type="button" class="search-clear" id="ig-q-clr" aria-label="Clear search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="filters">
+          <div class="seg" id="gv" role="group" aria-label="Status filter">
+            <button type="button" data-v="all" class="on">All</button>
+            <button type="button" data-v="open">Open</button>
+            <button type="button" data-v="done">Done</button>
+          </div>
+          <div class="seg" id="gs" role="group" aria-label="Sender filter">
+            <button type="button" data-s="all" class="on">Everyone</button>
+            <button type="button" data-s="me">Me</button>
+            <button type="button" data-s="Zyad">Zyad</button>
+          </div>
+          <div class="seg" id="go" role="group" aria-label="Sort order">
+            <button type="button" data-o="new" class="on">Newest</button>
+            <button type="button" data-o="old">Oldest</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <main id="g" aria-label="Instagram saved items"></main>
+  </section>
+
+  <section id="x-view" class="shell shell--narrow">
+    <div class="page-head">
+      <div class="head-row">
+        <div>
+          <h1 class="head-title">X Bookmarks</h1>
+          <p class="head-sub">Saved posts · last 2 months · managed by X Saved</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" class="search-input" id="x-q" placeholder="Filter by author or summary…" autocomplete="off" aria-label="Filter X bookmarks">
+          <button type="button" class="search-clear" id="x-q-clr" aria-label="Clear search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="filters">
+          <div class="seg" id="xgv" role="group" aria-label="Status filter">
+            <button type="button" data-v="all" class="on">All</button>
+            <button type="button" data-v="open">Open</button>
+            <button type="button" data-v="done">Done</button>
+          </div>
+          <div class="seg" id="xgo" role="group" aria-label="Sort order">
+            <button type="button" data-o="new" class="on">Newest</button>
+            <button type="button" data-o="old">Oldest</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <main id="gx" aria-label="X bookmarked posts"></main>
+  </section>
+
+  <div class="md" id="md" hidden role="dialog" aria-modal="true" aria-labelledby="mtt">
+    <div class="mbox">
+      <div class="mhd">
+        <div class="mhd-info">
+          <div class="mt" id="mtt" dir="auto"></div>
+          <div class="ms" id="mss"></div>
+        </div>
+        <button type="button" class="icon-btn mx" aria-label="Close preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="mbody" id="mbd"></div>
+      <div class="mft">
+        <button type="button" class="mdone" id="mdn">
+          <span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span>Done</span>
+        </button>
+        <div class="mft-mid">
+          <button type="button" class="mnav-btn mprev" aria-label="Previous item" title="Previous (Left Arrow)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span class="ms" id="mpos"></span>
+          <button type="button" class="mnav-btn mnext" aria-label="Next item" title="Next (Right Arrow)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <a id="mop" class="btn" target="_blank" rel="noopener">
+          <span>Open</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const SUPA_IG = "https://rurujgdcihgmdiqbgbbv.supabase.co/rest/v1/ig_chat_checklist";
+      const SUPA_X = "https://rurujgdcihgmdiqbgbbv.supabase.co/rest/v1/x_bookmarks";
+      const SUPA_KEY = "sb_publishable_8lpnfDeZR3_W01V9-hL8mA_0SbXnY26";
+      const HEADERS = {
+        apikey: SUPA_KEY,
+        Authorization: "Bearer " + SUPA_KEY,
+        "Content-Type": "application/json"
+      };
+
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+      const ICONS = {
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+        ask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        spin: '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg>',
+        alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>',
+        ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>',
+        eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>',
+        inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+        checkCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>',
+        moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+        monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8m-4-4v4"/>'
+      };
+
+      /* Theme switcher (auto -> light -> dark) */
+      const themeBtn = $("theme-btn");
+      const themeIc = $("theme-ic");
+      let themePref = (() => {
+        try { return localStorage.getItem("theme-pref") || "auto"; } catch { return "auto"; }
+      })();
+
+      function isDarkActive() {
+        if (themePref === "dark") return true;
+        if (themePref === "light") return false;
+        return matchMedia("(prefers-color-scheme: dark)").matches;
+      }
+
+      function applyTheme() {
+        if (themePref === "light" || themePref === "dark") {
+          document.documentElement.dataset.theme = themePref;
+        } else {
+          delete document.documentElement.dataset.theme;
+        }
+        themeIc.innerHTML = themePref === "light" ? ICONS.sun : themePref === "dark" ? ICONS.moon : ICONS.monitor;
+        const label = themePref === "light" ? "Light" : themePref === "dark" ? "Dark" : "Auto";
+        themeBtn.title = "Theme: " + label;
+        themeBtn.setAttribute("aria-label", "Theme: " + label + ". Click to switch.");
+      }
+
+      themeBtn.addEventListener("click", () => {
+        themePref = themePref === "auto" ? "light" : themePref === "light" ? "dark" : "auto";
+        try {
+          if (themePref === "auto") localStorage.removeItem("theme-pref");
+          else localStorage.setItem("theme-pref", themePref);
+        } catch {}
+        applyTheme();
+      });
+      applyTheme();
+
+      /* Toast helper */
+      let toastTimer;
+      function showToast(msg) {
+        const t = $("toast");
+        t.innerHTML = ICONS.alert + "<span>" + esc(msg) + "</span>";
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+      }
+
+      /* Track sent "Ask Grok Bot" keys across re-renders */
+      const sentAskKeys = new Set();
+      async function askSaved(btn, payload, key) {
+        if (btn.dataset.st === "sent" || btn.dataset.st === "load") return;
+        btn.dataset.st = "load";
+        btn.disabled = true;
+        btn.classList.remove("sent", "err");
+        btn.innerHTML = ICONS.spin + "<span>Sending…</span>";
+        try {
+          const r = await fetch("/api/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!r.ok) throw new Error("fail");
+          sentAskKeys.add(key);
+          btn.dataset.st = "sent";
+          btn.classList.add("sent");
+          btn.innerHTML = ICONS.check + "<span>Sent to Grok Bot</span>";
+        } catch {
+          btn.dataset.st = "err";
+          btn.disabled = false;
+          btn.classList.add("err");
+          btn.innerHTML = ICONS.alert + "<span>Couldn't send</span>";
+          setTimeout(() => {
+            if (btn.dataset.st === "err") {
+              btn.dataset.st = "";
+              btn.classList.remove("err");
+              btn.innerHTML = ICONS.ask + "<span>Ask Grok Bot</span>";
+            }
+          }, 2500);
+        }
+      }
+
+      /* Shared topbar progress updater */
+      let activeTab = "ig";
+      let igItems = [];
+      let xItems = [];
+      let igLoaded = false;
+      let xLoaded = false;
+
+      function updateHeaderProgress() {
+        const list = activeTab === "x" ? xItems : igItems;
+        const done = list.filter(i => i.checked).length;
+        const tot = list.length;
+        const pct = tot ? Math.round((done / tot) * 100) : 0;
+        $("top-done").textContent = done;
+        $("top-tot").textContent = tot;
+        $("top-bar").style.transform = `scaleX(${pct / 100})`;
+
+        if (igLoaded) $("ig-open-count").textContent = igItems.filter(i => !i.checked).length;
+        if (xLoaded) $("x-open-count").textContent = xItems.filter(i => !i.checked).length;
+      }
+
+      /* ================= INSTAGRAM ================= */
+      const G = $("g");
+      let fv = "all", fs = "all", fo = "new", fq = "";
+
+      function igSkeletons() {
+        G.innerHTML = Array(8).fill(
+          '<div class="sk-ig" aria-hidden="true"><div class="sk-ig-media"></div><div class="sk-ig-body"><div class="sk-line" style="width:68%"></div><div class="sk-line" style="width:45%"></div></div></div>'
+        ).join("");
+      }
+
+      const igOrder = a => [...a].sort((x, y) => (fo === "new" ? y.n - x.n : x.n - y.n));
+      const igMatch = i => {
+        if (fv !== "all" && (fv === "done") !== !!i.checked) return false;
+        if (fs !== "all" && i.sender !== fs) return false;
+        if (fq) {
+          const hay = `${i.creator || ""} ${i.note || ""} ${i.date || ""} #${i.n}`.toLowerCase();
+          if (!hay.includes(fq)) return false;
+        }
+        return true;
+      };
+
+      function igCardHTML(i) {
+        const key = "ig:" + i.n;
+        const isSent = sentAskKeys.has(key);
+        const askBtn = isSent
+          ? `<button type="button" class="btn ask sent" data-st="sent" disabled>${ICONS.check}<span>Sent to Grok Bot</span></button>`
+          : `<button type="button" class="btn ask">${ICONS.ask}<span>Ask Grok Bot</span></button>`;
+        return `<article class="ig-card ${i.checked ? "done" : ""}" data-n="${i.n}">
+          <div class="ig-media">
+            <img loading="lazy" src="${esc(i.image)}" alt="${esc(i.creator || "Instagram post")}">
+            <div class="ig-badges">
+              <span class="chip ${i.sender === "me" ? "chip--me" : "chip--zy"}">${i.sender === "me" ? "Me" : "Zyad"}</span>
+              <span class="chip chip--num">#${i.n}</span>
+            </div>
+          </div>
+          <div class="ig-body">
+            <div class="ig-meta">
+              <div class="ig-creator" dir="auto" title="${esc(i.creator)}">${esc(i.creator)}</div>
+              <div class="ig-date">${esc(i.date)}</div>
+            </div>
+            <div class="ig-note" dir="auto">${esc(i.note)}</div>
+          </div>
+          <div class="ig-foot">
+            <label class="ck">
+              <input type="checkbox" data-n="${i.n}" ${i.checked ? "checked" : ""}>
+              <span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+              <span>Done</span>
+            </label>
+            <div class="ig-acts">
+              ${askBtn}
+              ${i.url ? `<a class="btn btn--icon" href="${esc(i.url)}" target="_blank" rel="noopener" aria-label="Open on Instagram" title="Open on Instagram">${ICONS.ext}</a>` : ""}
+            </div>
+          </div>
+        </article>`;
+      }
+
+      function renderIG() {
+        updateHeaderProgress();
+        const visible = igOrder(igItems.filter(igMatch));
+        if (!visible.length) {
+          const filtered = fv !== "all" || fs !== "all" || fq !== "";
+          G.innerHTML = `<div class="empty-state">
+            <div class="empty-icon">${filtered ? ICONS.inbox : ICONS.checkCircle}</div>
+            <p class="empty-title">${filtered ? "No matching items" : "All caught up"}</p>
+            <p class="empty-desc">${filtered ? "Try clearing your search or switching filters to see more items." : "Every shared Instagram post is checked off."}</p>
+            ${filtered ? '<button type="button" class="btn" id="ig-reset">Reset filters</button>' : ""}
+          </div>`;
+          const rb = $("ig-reset");
+          if (rb) rb.onclick = resetIGFilters;
+          return;
+        }
+        G.innerHTML = visible.map(igCardHTML).join("");
+      }
+
+      function resetIGFilters() {
+        fv = "all"; fs = "all"; fq = "";
+        $("ig-q").value = "";
+        $("ig-q-clr").classList.remove("show");
+        $("gv").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === "all"));
+        $("gs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.s === "all"));
+        renderIG();
+      }
+
+      /* Stale-while-revalidate list caches for instant startup */
+      const IG_LIST_CACHE = "ig-list-cache-v1";
+      const X_LIST_CACHE = "x-list-cache-v1";
+
+      function readCache(key) {
+        try {
+          const d = JSON.parse(localStorage.getItem(key) || "null");
+          return Array.isArray(d) ? d : null;
+        } catch { return null; }
+      }
+
+      function writeCache(key, data) {
+        try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
+      }
+
+      async function loadIG(first) {
+        try {
+          const r = await fetch(SUPA_IG + "?select=*&order=n.desc", { headers: HEADERS });
+          const d = await r.json();
+          if (!Array.isArray(d)) return;
+          const sig = JSON.stringify(d.map(i => [i.n, i.checked, i.note, i.url]));
+          if (!first && sig === loadIG.sig) return;
+          loadIG.sig = sig;
+          igItems = d;
+          igLoaded = true;
+          writeCache(IG_LIST_CACHE, d);
+          renderIG();
+        } catch {}
+      }
+
+      G.addEventListener("change", async e => {
+        const n = +e.target.dataset.n;
+        if (!n) return;
+        const it = igItems.find(i => i.n === n);
+        if (!it) return;
+        it.checked = e.target.checked;
+        const card = e.target.closest(".ig-card");
+        if (card) card.classList.toggle("done", it.checked);
+        updateHeaderProgress();
+        setTimeout(() => { if (!igMatch(it)) renderIG(); }, 320);
+
+        const r = await fetch(SUPA_IG + "?n=eq." + n, {
+          method: "PATCH",
+          headers: { ...HEADERS, Prefer: "return=minimal" },
+          body: JSON.stringify({ checked: it.checked, updated_at: new Date().toISOString() })
+        });
+        if (!r.ok) {
+          it.checked = !it.checked;
+          showToast("Couldn't save change — reverted");
+          renderIG();
+        } else {
+          loadIG.sig = null;
+        }
+      });
+
+      G.addEventListener("click", e => {
+        const askBtn = e.target.closest("button.ask");
+        if (askBtn) {
+          const card = askBtn.closest(".ig-card");
+          if (!card) return;
+          const n = card.dataset.n;
+          const i = igItems.find(x => String(x.n) === n) || {};
+          askSaved(askBtn, {
+            platform: "instagram",
+            id: String(i.n ?? n),
+            author: i.creator ?? "",
+            summary: i.note ?? "",
+            url: i.url ?? ""
+          }, "ig:" + n);
+          return;
+        }
+        if (e.target.closest("label, a, input, button")) return;
+        const card = e.target.closest(".ig-card");
+        if (card) {
+          openGridModal(G, ".ig-card", card, n => {
+            const i = igItems.find(x => String(x.n) === n) || {};
+            return {
+              type: i.url ? "instagram" : "image",
+              url: i.url,
+              image: i.image,
+              title: i.creator || "Instagram post",
+              sub: `${i.sender === "me" ? "Me" : "Zyad"} · ${i.date || ""} · #${i.n}`,
+              done: !!i.checked
+            };
+          });
+        }
+      });
+
+      ["gv", "gs", "go"].forEach(id => {
+        const grp = $(id);
+        grp.addEventListener("click", e => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          grp.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+          if (b.dataset.v) fv = b.dataset.v;
+          else if (b.dataset.s) fs = b.dataset.s;
+          else fo = b.dataset.o;
+          renderIG();
+        });
+      });
+
+      $("ig-q").addEventListener("input", e => {
+        fq = e.target.value.trim().toLowerCase();
+        $("ig-q-clr").classList.toggle("show", fq.length > 0);
+        renderIG();
+      });
+
+      $("ig-q-clr").addEventListener("click", () => {
+        fq = "";
+        $("ig-q").value = "";
+        $("ig-q-clr").classList.remove("show");
+        $("ig-q").focus();
+        renderIG();
+      });
+
+      /* ================= X BOOKMARKS ================= */
+      const X = $("gx");
+      let xv = "all", xo = "new", xq = "";
+
+      /* Lazy X media, avatar & full preview hydration via fxtwitter (cached in localStorage) */
+      const X_CACHE_KEY = "x-thumb-cache-v2";
+      const X_CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
+      const xMetaCache = (() => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(X_CACHE_KEY) || "{}");
+          const now = Date.now();
+          for (const k of Object.keys(raw)) {
+            if (!raw[k] || now - (raw[k].ts || 0) > X_CACHE_TTL) delete raw[k];
+          }
+          return raw;
+        } catch { return {}; }
+      })();
+
+      let cacheSaveTimer;
+      function persistXCache() {
+        clearTimeout(cacheSaveTimer);
+        cacheSaveTimer = setTimeout(() => {
+          try {
+            const keys = Object.keys(xMetaCache);
+            if (keys.length > 400) {
+              keys.sort((a, b) => (xMetaCache[a].ts || 0) - (xMetaCache[b].ts || 0))
+                .slice(0, keys.length - 400)
+                .forEach(k => delete xMetaCache[k]);
+            }
+            localStorage.setItem(X_CACHE_KEY, JSON.stringify(xMetaCache));
+          } catch {}
+        }, 600);
+      }
+
+      const xQueue = [];
+      const xInFlight = new Set();
+      let xActiveFetches = 0;
+
+      function extractXMedia(t) {
+        if (!t) return { thumb: "", isVideo: false, avatar: "", name: "", handle: "", text: "", photos: [], video: null, quote: null, stats: null, ts: Date.now() };
+        let thumb = "";
+        let isVideo = false;
+        const photos = [];
+        let video = null;
+
+        const collectMedia = (m, into) => {
+          if (!m) return;
+          if (Array.isArray(m.photos)) {
+            m.photos.forEach(p => { if (p && p.url) into.photos.push(p.url); });
+          }
+          if (Array.isArray(m.videos) && m.videos[0]) {
+            const v = m.videos[0];
+            into.video = { url: v.url || "", poster: v.thumbnail_url || "" };
+          }
+          if (!into.photos.length && !into.video && Array.isArray(m.all)) {
+            m.all.forEach(a => {
+              if (!a) return;
+              if (a.type === "video" || a.type === "gif") {
+                if (!into.video) into.video = { url: a.url || "", poster: a.thumbnail_url || "" };
+              } else if (a.url) {
+                into.photos.push(a.url);
+              }
+            });
+          }
+        };
+
+        const mainMedia = { photos, video: null };
+        collectMedia(t.media, mainMedia);
+        video = mainMedia.video;
+
+        if (photos[0]) thumb = photos[0];
+        else if (video && video.poster) { thumb = video.poster; isVideo = true; }
+        else if (t.article && t.article.cover_media && t.article.cover_media.media_info) {
+          thumb = t.article.cover_media.media_info.original_img_url || "";
+          if (thumb) photos.push(thumb);
+        }
+
+        let quote = null;
+        if (t.quote) {
+          const qm = { photos: [], video: null };
+          collectMedia(t.quote.media, qm);
+          if (!thumb) {
+            if (qm.photos[0]) thumb = qm.photos[0];
+            else if (qm.video && qm.video.poster) { thumb = qm.video.poster; isVideo = true; }
+          }
+          quote = {
+            name: (t.quote.author && t.quote.author.name) || "",
+            handle: (t.quote.author && t.quote.author.screen_name) ? "@" + t.quote.author.screen_name : "",
+            text: t.quote.text || "",
+            thumb: qm.photos[0] || (qm.video && qm.video.poster) || ""
+          };
+        }
+
+        return {
+          thumb,
+          isVideo,
+          avatar: (t.author && t.author.avatar_url) || "",
+          name: (t.author && t.author.name) || "",
+          handle: (t.author && t.author.screen_name) ? "@" + t.author.screen_name : "",
+          text: t.text || "",
+          photos: photos.slice(0, 4),
+          video,
+          quote,
+          stats: {
+            likes: t.likes || 0,
+            retweets: t.retweets || 0,
+            replies: t.replies || 0,
+            views: t.views || 0
+          },
+          ts: Date.now()
+        };
+      }
+
+      function renderThumbMarkup(meta) {
+        if (!meta) return '<div class="x-thumb x-thumb--sk" aria-hidden="true"></div>';
+        if (!meta.thumb) return "";
+        return `<div class="x-thumb"><img loading="lazy" src="${esc(meta.thumb)}" alt="" referrerpolicy="no-referrer">${meta.isVideo ? '<span class="x-play" aria-label="Video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>' : ""}</div>`;
+      }
+
+      function patchXRowMeta(id, meta) {
+        const row = X.querySelector(`.x-row[data-n="${CSS.escape(String(id))}"]`);
+        if (!row) return;
+        const thumbCol = row.querySelector(".x-thumb-col");
+        if (thumbCol) thumbCol.innerHTML = renderThumbMarkup(meta);
+        if (meta.avatar) {
+          const av = row.querySelector(".x-av");
+          if (av && !av.querySelector("img")) {
+            av.innerHTML = `<img loading="lazy" src="${esc(meta.avatar)}" alt="" referrerpolicy="no-referrer">`;
+          }
+        }
+        if (meta.name) {
+          const nmEl = row.querySelector(".x-author-name");
+          if (nmEl && nmEl.textContent.startsWith("@")) {
+            const handle = nmEl.textContent;
+            nmEl.textContent = meta.name;
+            nmEl.title = meta.name;
+            if (!row.querySelector(".x-handle")) {
+              const sp = document.createElement("span");
+              sp.className = "x-handle";
+              sp.textContent = handle;
+              nmEl.after(sp);
+            }
+          }
+        }
+      }
+
+      function fetchXMetaNow(id) {
+        if (xMetaCache[id]) return Promise.resolve(xMetaCache[id]);
+        return fetch("https://api.fxtwitter.com/i/status/" + encodeURIComponent(id))
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            const meta = extractXMedia(data && data.tweet);
+            xMetaCache[id] = meta;
+            persistXCache();
+            patchXRowMeta(id, meta);
+            return meta;
+          })
+          .catch(() => null);
+      }
+
+      function pumpXQueue() {
+        while (xActiveFetches < 6 && xQueue.length) {
+          const id = xQueue.shift();
+          if (xMetaCache[id] || xInFlight.has(id)) continue;
+          xInFlight.add(id);
+          xActiveFetches++;
+          fetchXMetaNow(id)
+            .then(meta => {
+              if (!meta) {
+                const fallback = { thumb: "", isVideo: false, avatar: "", name: "", ts: Date.now() };
+                xMetaCache[id] = fallback;
+                patchXRowMeta(id, fallback);
+              }
+            })
+            .finally(() => {
+              xInFlight.delete(id);
+              xActiveFetches--;
+              pumpXQueue();
+            });
+        }
+      }
+
+      function prewarmTopX() {
+        const top = xOrder(xItems).slice(0, 8);
+        for (const item of top) {
+          if (item && item.id && !xMetaCache[item.id] && !xInFlight.has(item.id)) {
+            xQueue.push(item.id);
+          }
+        }
+        pumpXQueue();
+      }
+
+      const xObserver = "IntersectionObserver" in window
+        ? new IntersectionObserver(entries => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const id = entry.target.dataset.n;
+              xObserver.unobserve(entry.target);
+              if (!id || xMetaCache[id] || xInFlight.has(id)) continue;
+              xQueue.push(id);
+            }
+            pumpXQueue();
+          }, { rootMargin: "320px 0px" })
+        : null;
+
+      const fmtDate = d => d ? new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+      const parseAuthor = a => {
+        const m = String(a || "").match(/^(@\S+)\s*(?:\((.*)\))?/);
+        return m ? { h: m[1], n: m[2] || m[1] } : { h: "", n: a || "Unknown" };
+      };
+
+      function xSkeletons() {
+        X.classList.remove("is-empty");
+        X.innerHTML = Array(6).fill(
+          '<div class="sk-x-row" aria-hidden="true"><div class="sk-line" style="width:36%"></div><div class="sk-line" style="width:92%"></div><div class="sk-line" style="width:74%"></div></div>'
+        ).join("");
+      }
+
+      const xOrder = a => [...a].sort((p, q) => {
+        const c = (p.posted || "").localeCompare(q.posted || "") || String(p.id).localeCompare(String(q.id));
+        return xo === "new" ? -c : c;
+      });
+
+      const xMatch = i => {
+        if (xv !== "all" && (xv === "done") !== !!i.checked) return false;
+        if (xq) {
+          const hay = `${i.author || ""} ${i.summary || ""} ${i.posted || ""}`.toLowerCase();
+          if (!hay.includes(xq)) return false;
+        }
+        return true;
+      };
+
+      function xRowHTML(i) {
+        const a = parseAuthor(i.author);
+        const meta = xMetaCache[i.id];
+        const displayName = (meta && meta.name && a.n.startsWith("@")) ? meta.name : a.n;
+        const initial = (displayName.replace(/^@/, "")[0] || "?").toUpperCase();
+        const avContent = meta && meta.avatar
+          ? `<img loading="lazy" src="${esc(meta.avatar)}" alt="" referrerpolicy="no-referrer">`
+          : esc(initial);
+        const key = "x:" + i.id;
+        const isSent = sentAskKeys.has(key);
+        const askBtn = isSent
+          ? `<button type="button" class="btn ask sent" data-st="sent" disabled>${ICONS.check}<span>Sent to Grok Bot</span></button>`
+          : `<button type="button" class="btn ask">${ICONS.ask}<span>Ask Grok Bot</span></button>`;
+
+        return `<article class="x-row ${i.checked ? "done" : ""}" data-n="${esc(i.id)}">
+          <div class="x-check-col">
+            <label class="ck" aria-label="Mark as done">
+              <input type="checkbox" data-id="${esc(i.id)}" ${i.checked ? "checked" : ""}>
+              <span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </label>
+          </div>
+          <div class="x-content">
+            <div class="x-meta">
+              <div class="x-author">
+                <span class="x-av" aria-hidden="true">${avContent}</span>
+                <span class="x-author-name" dir="auto" title="${esc(displayName)}">${esc(displayName)}</span>
+                ${a.h && a.h !== displayName ? `<span class="x-handle">${esc(a.h)}</span>` : ""}
+              </div>
+              <span class="x-date">${esc(fmtDate(i.posted))}</span>
+            </div>
+            <div class="x-summary" dir="auto">${esc(i.summary)}</div>
+            <div class="x-actions">
+              <button type="button" class="btn x-preview">${ICONS.eye}<span>Preview</span></button>
+              ${askBtn}
+              ${i.link ? `<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener"><span>Open on X</span>${ICONS.ext}</a>` : ""}
+            </div>
+          </div>
+          <div class="x-thumb-col">${renderThumbMarkup(meta)}</div>
+        </article>`;
+      }
+
+      function renderX() {
+        updateHeaderProgress();
+        const visible = xOrder(xItems.filter(xMatch));
+        if (!visible.length) {
+          const filtered = xv !== "all" || xq !== "";
+          X.classList.add("is-empty");
+          X.innerHTML = `<div class="empty-state">
+            <div class="empty-icon">${filtered ? ICONS.inbox : ICONS.checkCircle}</div>
+            <p class="empty-title">${filtered ? "No matching bookmarks" : "All caught up"}</p>
+            <p class="empty-desc">${filtered ? "Try clearing your search or switching filters to see more posts." : "Every X bookmark in this view is checked off."}</p>
+            ${filtered ? '<button type="button" class="btn" id="x-reset">Reset filters</button>' : ""}
+          </div>`;
+          const rb = $("x-reset");
+          if (rb) rb.onclick = resetXFilters;
+          return;
+        }
+        X.classList.remove("is-empty");
+        X.innerHTML = visible.map(xRowHTML).join("");
+        if (xObserver) {
+          X.querySelectorAll(".x-row").forEach(row => {
+            if (!xMetaCache[row.dataset.n]) xObserver.observe(row);
+          });
+        }
+      }
+
+      function resetXFilters() {
+        xv = "all"; xq = "";
+        $("x-q").value = "";
+        $("x-q-clr").classList.remove("show");
+        $("xgv").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === "all"));
+        renderX();
+      }
+
+      async function loadX(first) {
+        try {
+          const r = await fetch(SUPA_X + "?select=*", { headers: HEADERS });
+          const d = await r.json();
+          if (!Array.isArray(d)) return;
+          const sig = JSON.stringify(d.map(i => [i.id, i.checked]));
+          if (!first && sig === loadX.sig) return;
+          loadX.sig = sig;
+          xItems = d;
+          xLoaded = true;
+          writeCache(X_LIST_CACHE, d);
+          renderX();
+          prewarmTopX();
+        } catch {}
+      }
+
+      X.addEventListener("change", async e => {
+        const id = e.target.dataset.id;
+        if (!id) return;
+        const it = xItems.find(i => String(i.id) === String(id));
+        if (!it) return;
+        it.checked = e.target.checked;
+        const row = e.target.closest(".x-row");
+        if (row) row.classList.toggle("done", it.checked);
+        updateHeaderProgress();
+        setTimeout(() => { if (!xMatch(it)) renderX(); }, 320);
+
+        const r = await fetch(SUPA_X + "?id=eq." + encodeURIComponent(id), {
+          method: "PATCH",
+          headers: { ...HEADERS, Prefer: "return=minimal" },
+          body: JSON.stringify({ checked: it.checked, updated_at: new Date().toISOString() })
+        });
+        if (!r.ok) {
+          it.checked = !it.checked;
+          showToast("Couldn't save change — reverted");
+          renderX();
+        } else {
+          loadX.sig = null;
+        }
+      });
+
+      function openXModalFromRow(row) {
+        openGridModal(X, ".x-row", row, id => {
+          const i = xItems.find(x => String(x.id) === id) || {};
+          const a = parseAuthor(i.author);
+          return {
+            type: "x",
+            url: i.link,
+            title: a.n,
+            sub: a.h + (i.posted ? " · " + fmtDate(i.posted) : ""),
+            done: !!i.checked
+          };
+        });
+      }
+
+      X.addEventListener("click", e => {
+        const askBtn = e.target.closest("button.ask");
+        if (askBtn) {
+          const row = askBtn.closest(".x-row");
+          if (!row) return;
+          const id = row.dataset.n;
+          const i = xItems.find(x => String(x.id) === id) || {};
+          askSaved(askBtn, {
+            platform: "x",
+            id: String(i.id ?? id),
+            author: i.author ?? "",
+            summary: i.summary ?? "",
+            url: i.link ?? ""
+          }, "x:" + id);
+          return;
+        }
+        const prevBtn = e.target.closest("button.x-preview");
+        if (prevBtn) {
+          const row = prevBtn.closest(".x-row");
+          if (row) openXModalFromRow(row);
+          return;
+        }
+        if (e.target.closest("label, a, input, button")) return;
+        const row = e.target.closest(".x-row");
+        if (row) openXModalFromRow(row);
+      });
+
+      ["xgv", "xgo"].forEach(id => {
+        const grp = $(id);
+        grp.addEventListener("click", e => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          grp.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+          if (b.dataset.v) xv = b.dataset.v;
+          else xo = b.dataset.o;
+          renderX();
+        });
+      });
+
+      $("x-q").addEventListener("input", e => {
+        xq = e.target.value.trim().toLowerCase();
+        $("x-q-clr").classList.toggle("show", xq.length > 0);
+        renderX();
+      });
+
+      $("x-q-clr").addEventListener("click", () => {
+        xq = "";
+        $("x-q").value = "";
+        $("x-q-clr").classList.remove("show");
+        $("x-q").focus();
+        renderX();
+      });
+
+      /* ================= EMBED MODAL ================= */
+      const M = $("md");
+      const B = $("mbd");
+      let modalState = null;
+      let lastFocus = null;
+
+      const igId = u => (String(u || "").match(/instagram\.com\/(?:p|reel|tv)\/([\w-]+)/) || [])[1];
+      const xId = u => (String(u || "").match(/(?:x|twitter)\.com\/[^/]+\/status\/(\d+)/) || [])[1];
+
+      function loadTw(cb) {
+        if (window.twttr && twttr.widgets) return cb();
+        if (!loadTw.p) {
+          loadTw.p = [];
+          const s = document.createElement("script");
+          s.src = "https://platform.twitter.com/widgets.js";
+          s.async = true;
+          s.onload = () => twttr.ready(() => loadTw.p.forEach(f => f()));
+          document.head.appendChild(s);
+        }
+        loadTw.p.push(cb);
+      }
+
+      function fmtCount(n) {
+        if (!n) return "0";
+        if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+        if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+        return String(n);
+      }
+
+      function renderInstantXModal(container, meta, fallbackItem) {
+        const name = (meta && meta.name) || fallbackItem.title || "X post";
+        const handle = (meta && meta.handle) || "";
+        const initial = (name.replace(/^@/, "")[0] || "?").toUpperCase();
+        const text = (meta && meta.text) || "";
+        const photos = (meta && meta.photos) || [];
+        const video = meta && meta.video;
+        const quote = meta && meta.quote;
+        const stats = meta && meta.stats;
+
+        let mediaHtml = "";
+        if (video && video.url) {
+          mediaHtml = `<div class="x-mp-media"><video controls playsinline preload="metadata" ${video.poster ? `poster="${esc(video.poster)}"` : ""} src="${esc(video.url)}"></video></div>`;
+        } else if (photos.length) {
+          mediaHtml = `<div class="x-mp-media">${photos.map(u => `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">`).join("")}</div>`;
+        }
+
+        let quoteHtml = "";
+        if (quote && (quote.text || quote.thumb)) {
+          quoteHtml = `<div class="x-mp-quote">
+            <div class="x-mp-quote-hd"><strong>${esc(quote.name || quote.handle)}</strong>${quote.handle && quote.handle !== quote.name ? `<span>${esc(quote.handle)}</span>` : ""}</div>
+            ${quote.text ? `<div class="x-mp-quote-text" dir="auto">${esc(quote.text)}</div>` : ""}
+            ${quote.thumb ? `<div class="x-mp-media"><img src="${esc(quote.thumb)}" alt="" referrerpolicy="no-referrer"></div>` : ""}
+          </div>`;
+        }
+
+        let statsHtml = "";
+        if (stats && (stats.likes || stats.retweets || stats.replies || stats.views)) {
+          const parts = [];
+          if (stats.replies) parts.push(`<span><strong>${fmtCount(stats.replies)}</strong> replies</span>`);
+          if (stats.retweets) parts.push(`<span><strong>${fmtCount(stats.retweets)}</strong> reposts</span>`);
+          if (stats.likes) parts.push(`<span><strong>${fmtCount(stats.likes)}</strong> likes</span>`);
+          if (stats.views) parts.push(`<span><strong>${fmtCount(stats.views)}</strong> views</span>`);
+          statsHtml = `<div class="x-mp-stats">${parts.join("")}</div>`;
+        }
+
+        container.innerHTML = `<div class="x-modal-post">
+          <div class="x-mp-head">
+            <div class="x-mp-av">${meta && meta.avatar ? `<img src="${esc(meta.avatar)}" alt="" referrerpolicy="no-referrer">` : esc(initial)}</div>
+            <div class="x-mp-names">
+              <span class="x-mp-name" dir="auto">${esc(name)}</span>
+              ${handle ? `<span class="x-mp-handle">${esc(handle)}</span>` : ""}
+            </div>
+          </div>
+          ${text ? `<div class="x-mp-text" dir="auto">${esc(text)}</div>` : ""}
+          ${mediaHtml}
+          ${quoteHtml}
+          ${statsHtml}
+        </div>`;
+      }
+
+      function renderModal() {
+        const it = modalState.items[modalState.i];
+        $("mtt").textContent = it.title || "";
+        $("mss").textContent = it.sub || "";
+        $("mpos").textContent = modalState.items.length > 1 ? `${modalState.i + 1} / ${modalState.items.length}` : "";
+        const op = $("mop");
+        op.style.display = it.url ? "" : "none";
+        op.href = it.url || "#";
+        $("mdn").classList.toggle("on", !!it.done);
+
+        B.className = "mbody";
+        B.innerHTML = "";
+        let id;
+        if (it.type === "instagram" && (id = igId(it.url))) {
+          B.innerHTML = `<iframe src="https://www.instagram.com/p/${id}/embed/captioned/" allowtransparency="true" allow="encrypted-media; autoplay; clipboard-write" scrolling="yes" loading="eager"></iframe>`;
+        } else if (it.type === "x" && (id = xId(it.url))) {
+          B.classList.add("dk");
+          const cached = xMetaCache[id];
+          if (cached && cached.text) {
+            renderInstantXModal(B, cached, it);
+          } else {
+            B.innerHTML = '<div class="ms" style="text-align:center;padding:40px">Loading post…</div>';
+            fetchXMetaNow(id).then(meta => {
+              if (!modalState || modalState.items[modalState.i] !== it) return;
+              if (meta && (meta.text || meta.thumb)) {
+                renderInstantXModal(B, meta, it);
+              } else {
+                const d = document.createElement("div");
+                d.style.cssText = "width:100%;padding:12px";
+                B.innerHTML = "";
+                B.appendChild(d);
+                loadTw(() => {
+                  if (modalState && modalState.items[modalState.i] === it) {
+                    twttr.widgets.createTweet(id, d, {
+                      theme: isDarkActive() ? "dark" : "light",
+                      dnt: true,
+                      align: "center"
+                    }).then(el => {
+                      if (!el) d.innerHTML = '<div class="ms" style="text-align:center;padding:40px">Preview unavailable — use Open to view on X.</div>';
+                    });
+                  }
+                });
+              }
+            });
+          }
+        } else {
+          B.classList.add("dk");
+          if (it.image) {
+            const im = new Image();
+            im.src = it.image;
+            im.alt = it.title || "";
+            B.appendChild(im);
+          } else {
+            B.innerHTML = '<div class="ms" style="padding:40px">No preview available</div>';
+          }
+        }
+        const multi = modalState.items.length > 1;
+        M.querySelectorAll(".mnav-btn").forEach(b => (b.style.display = multi ? "" : "none"));
+      }
+
+      function stepModal(delta) {
+        if (!modalState || modalState.items.length < 2) return;
+        modalState.i = (modalState.i + delta + modalState.items.length) % modalState.items.length;
+        renderModal();
+      }
+
+      function closeModal() {
+        if (!modalState) return;
+        const s = modalState;
+        modalState = null;
+        M.classList.remove("open");
+        document.body.style.overflow = "";
+        setTimeout(() => {
+          if (!modalState) {
+            M.hidden = true;
+            B.innerHTML = "";
+          }
+        }, 180);
+        if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+        s.onClose && s.onClose();
+      }
+
+      window.openEmbedModal = (o, opt) => {
+        if (!o.items) o = { ...(opt || {}), items: [o], index: 0 };
+        lastFocus = document.activeElement;
+        modalState = {
+          items: o.items,
+          i: Math.max(0, o.index | 0),
+          onToggle: o.onToggle,
+          onClose: o.onClose
+        };
+        M.hidden = false;
+        document.body.style.overflow = "hidden";
+        renderModal();
+        requestAnimationFrame(() => requestAnimationFrame(() => M.classList.add("open")));
+      };
+      window.closeEmbedModal = closeModal;
+
+      function openGridModal(container, selector, targetEl, mapFn) {
+        const els = [...container.querySelectorAll(selector)];
+        window.openEmbedModal({
+          items: els.map(el => ({ ...mapFn(el.dataset.n), _el: el })),
+          index: els.indexOf(targetEl),
+          onToggle: (it, _idx, done) => {
+            const inp = it._el.querySelector("input[type=checkbox]");
+            if (inp && inp.checked !== done) {
+              inp.checked = done;
+              inp.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }
+        });
+      }
+
+      $("mdn").addEventListener("click", () => {
+        if (!modalState) return;
+        const it = modalState.items[modalState.i];
+        it.done = !it.done;
+        $("mdn").classList.toggle("on", it.done);
+        modalState.onToggle && modalState.onToggle(it, modalState.i, it.done);
+      });
+
+      M.querySelector(".mx").addEventListener("click", closeModal);
+      M.querySelector(".mprev").addEventListener("click", () => stepModal(-1));
+      M.querySelector(".mnext").addEventListener("click", () => stepModal(1));
+      M.addEventListener("click", e => { if (e.target === M) closeModal(); });
+      addEventListener("keydown", e => {
+        if (!modalState) return;
+        if (e.key === "Escape") closeModal();
+        else if (e.key === "ArrowLeft") stepModal(-1);
+        else if (e.key === "ArrowRight") stepModal(1);
+      });
+
+      /* ================= TAB ROUTING & INIT ================= */
+      const gt = $("gt");
+      function switchTab(t, push) {
+        activeTab = t === "x" ? "x" : "ig";
+        document.body.className = activeTab === "x" ? "tx" : "ti";
+        gt.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === activeTab));
+        document.title = activeTab === "x" ? "X Bookmarks · checklist" : "Zyad chat · checklist";
+        updateHeaderProgress();
+        if (push) history.replaceState(null, "", activeTab === "x" ? "#x" : "#instagram");
+      }
+
+      gt.addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (b) switchTab(b.dataset.t, true);
+      });
+
+      addEventListener("hashchange", () => switchTab(location.hash === "#x" ? "x" : "ig", false));
+
+      /* Space + 1 / Space + 2 tab switcher chord */
+      let spaceHeld = false;
+      let spaceDownAt = 0;
+      let spaceChordUsed = false;
+
+      function isEditableTarget(el) {
+        if (!el) return false;
+        const tag = el.tagName;
+        return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+      }
+
+      addEventListener("keydown", e => {
+        if (modalState || isEditableTarget(e.target)) return;
+        if (e.code === "Space" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          e.preventDefault();
+          if (!spaceHeld) {
+            spaceHeld = true;
+            spaceDownAt = Date.now();
+            spaceChordUsed = false;
+            gt.classList.add("chord-active");
+          }
+          return;
+        }
+        if (spaceHeld) {
+          if (e.key === "1" || e.code === "Digit1") {
+            e.preventDefault();
+            spaceChordUsed = true;
+            switchTab("ig", true);
+          } else if (e.key === "2" || e.code === "Digit2") {
+            e.preventDefault();
+            spaceChordUsed = true;
+            switchTab("x", true);
+          }
+        }
+      });
+
+      addEventListener("keyup", e => {
+        if (e.code === "Space" && spaceHeld) {
+          const elapsed = Date.now() - spaceDownAt;
+          spaceHeld = false;
+          gt.classList.remove("chord-active");
+          if (!spaceChordUsed && elapsed < 260 && !modalState && !isEditableTarget(e.target)) {
+            window.scrollBy({
+              top: (e.shiftKey ? -1 : 1) * Math.round(window.innerHeight * 0.78),
+              behavior: "smooth"
+            });
+          }
+        }
+      });
+
+      addEventListener("blur", () => {
+        spaceHeld = false;
+        gt.classList.remove("chord-active");
+      });
+
+      const cachedIG = readCache(IG_LIST_CACHE);
+      if (cachedIG && cachedIG.length) {
+        igItems = cachedIG;
+        igLoaded = true;
+        renderIG();
+      } else {
+        igSkeletons();
+      }
+
+      const cachedX = readCache(X_LIST_CACHE);
+      if (cachedX && cachedX.length) {
+        xItems = cachedX;
+        xLoaded = true;
+        renderX();
+        prewarmTopX();
+      } else {
+        xSkeletons();
+      }
+
+      switchTab(location.hash === "#x" ? "x" : "ig", false);
+
+      loadIG(true);
+      loadX(true);
+      setInterval(() => loadIG(false), 60000);
+      setInterval(() => loadX(false), 60000);
+    })();
+  </script>
+</body>
+</html>
